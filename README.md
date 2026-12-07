@@ -40,7 +40,35 @@
 
 Kei 常驻于可自由切换的 3D 房间中（开箱内置「夏莱办公室」与实机打磨完成的「深夜工作＆黑胶录音室」），不仅支持 **中 / 日双语无损实时切换**，还完整集成了 **实时昼夜时间系统、动态天气与纯算法环境音、VRM / Live2D / 纯净 CG / 透明小窗四形态切换**，以及丰富的**桌面毛玻璃互动插件**：
 
-> 💡 **全部可自由创造**：你在这里看到的 **3D 房间、CG / Live2D / VRM 角色形态、昼夜光影与天气着色器、桌面 3D 道具，乃至音乐 / 任务板 / Bilibili 等联动插件与动作演出，全部都可以在 `Kei Studio` 中亲手构建，或直接交给 AI 智能体协同打造！**
+> 💡 **全部可自由创造**：你在这里看到的 **3D 房间、互动 CG 演出（敲键盘 / 点击 CD 机戴耳机 / 沙发看书）、CG / Live2D / VRM 角色形态、昼夜光影与天气着色器、桌面 3D 道具，乃至音乐 / 任务板 / Bilibili 等联动插件，全部都可以在 `Kei Studio` 中亲手构建，或直接交给 AI 智能体协同打造！**
+
+#### 🎞️ 实机 3D 互动 CG 视频演示（敲键盘 · 点击 CD 机戴耳机 · 沙发看书）
+
+Kei 并非静态看板，而是真正“活在”你的 3D 房间里——忙碌时会自动落座办公桌专注敲键盘，点击桌面上的 **3D CD 机道具** 会亮起青色屏幕并抬起双手戴上粉白耳机随节奏聆听，闲暇时则会走到落地窗边的米白沙发上翻开精装书静心阅读：
+
+<p align="center">
+  <img src="./docs/showcase/cg-cd-headphones.webp" alt="点击 3D CD 机触发 Kei 抬手戴上耳机实机 CG" width="88%" /><br/>
+  <sub><b>🎧 点击 3D CD 机 · 抬手戴上耳机 CG</b> · 点击桌面 CD 播放器 → 青色屏幕点亮 → HAST-SEC 动作引擎实时演绎双手戴上粉白耳机</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/showcase/cg-desk-typing.webp" alt="Kei 办公桌专注敲键盘实机 CG" width="100%" /><br/>
+      <sub><b>⌨️ 办公桌专注敲键盘 CG</b> · 双屏发光、自然落座与实时手指敲击键盘动画</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/showcase/cg-sofa-reading.webp" alt="Kei 坐在窗边沙发上看书实机 CG" width="100%" /><br/>
+      <sub><b>📖 窗边沙发静心看书 CG</b> · 傍晚夕阳落地窗前，手捧金边精装书安坐阅读</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://github.com/lain1145141919810/Kei-Desktop/releases/download/v1.0.0/KeiDesktop-3D-CG-Showcase-v1.0.0.mp4">
+    <img src="https://img.shields.io/badge/%E2%96%B6_%E4%B8%8B%E8%BD%BD%E8%A7%82%E7%9C%8B_720p_%E9%AB%98%E6%B8%85_MP4_%E5%AE%8C%E6%95%B4%E5%90%88%E9%9B%86-2.75_MB-ff4d94?style=for-the-badge" alt="下载观看 720p 高清 MP4 完整合集" />
+  </a>
+</p>
 
 #### 🌦️ 实时时间系统 & 动态天气系统（7 种时刻 × 6 种天气 × 4 档画质）
 
@@ -73,7 +101,7 @@ Kei 常驻于可自由切换的 3D 房间中（开箱内置「夏莱办公室」
 
 #### 🧩 桌面插件实战（毛玻璃扩展面板 + 3D 房间道具/动作联动）
 
-右上角「扩展」可随时唤出各类独立插件——如 **音乐播放器**（自动在 3D 桌面上摆出复古收音机并让 Kei 戴上耳机律动）、**专注计时器**（顶栏常驻 `25:00` 倒计时）、**工作冲刺＆任务板**（联动桌前专注打字）与 **Bilibili 伴看**：
+右上角「扩展」可随时唤出各类独立插件——如 **音乐播放器**（自动在 3D 桌面上摆出可点击的 **3D CD 机**，点击后点亮青色灯效并让 Kei 亲手戴上粉白耳机聆听）、**专注计时器**（顶栏常驻 `25:00` 倒计时）、**工作冲刺＆任务板**（联动桌前专注打字）与 **Bilibili 伴看**：
 
 <p align="center">
   <img src="./docs/showcase/desktop-plugins-live-zh.png" alt="Kei Desktop 各类桌面插件实机演示" width="100%" />
