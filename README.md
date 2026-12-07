@@ -36,23 +36,60 @@
 
 ## 📸 实机演示
 
-### 1. 3D 桌面陪伴 & 中/日双语实时切换
+### 1. 🏠 3D 桌面陪伴：天气与时间系统 · 多形态 CG / Live2D · 联动插件 · 中/日双语
 
-Kei 常驻于可自由切换的 3D 房间中（开箱内置「夏莱办公室」与实机打磨完成的「深夜工作＆黑胶录音室」），在右上角操作面板一键切换 **中文 / 日本語**、主题配色、Live2D/VRM/迷你小窗与画面观察。
+Kei 常驻于可自由切换的 3D 房间中（开箱内置「夏莱办公室」与实机打磨完成的「深夜工作＆黑胶录音室」），不仅支持 **中 / 日双语无损实时切换**，还完整集成了 **实时昼夜时间系统、动态天气与纯算法环境音、VRM / Live2D / 纯净 CG / 透明小窗四形态切换**，以及丰富的**桌面毛玻璃互动插件**：
+
+> 💡 **全部可自由创造**：你在这里看到的 **3D 房间、CG / Live2D / VRM 角色形态、昼夜光影与天气着色器、桌面 3D 道具，乃至音乐 / 任务板 / Bilibili 等联动插件与动作演出，全部都可以在 `Kei Studio` 中亲手构建，或直接交给 AI 智能体协同打造！**
+
+#### 🌦️ 实时时间系统 & 动态天气系统（7 种时刻 × 6 种天气 × 4 档画质）
+
+按真实季节自动计算日出日落角度与「今日天气」，窗外实时呈现 **晴 / 多云 / 雨 / 雪 / 雾 / 雷雨** 视觉特效，并纯算法合成对应的窗外雨声、落雪寂静、鸟鸣与虫鸣（支持「快进一天」40 秒观赏完整昼夜流转）：
 
 <p align="center">
-  <img src="./docs/showcase/desktop-room-zh.png" alt="Kei Desktop 3D 桌面主界面（简体中文）" width="100%" />
+  <img src="./docs/showcase/desktop-time-weather-zh.png" alt="Kei Desktop 实时时间流转与动态天气系统" width="100%" />
 </p>
 
 <table>
   <tr>
     <td width="50%" align="center">
+      <img src="./docs/showcase/desktop-film-settings-zh.png" alt="光影与时间控制面板" width="100%" /><br/>
+      <sub><b>光影与时间控制面板</b> · 7 种时段、6 种天气、快进一天、Eco/Balanced/Cinematic/Ultra 四档画质</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/showcase/desktop-room-zh.png" alt="Kei Desktop 3D 桌面概览" width="100%" /><br/>
+      <sub><b>3D 桌面日常概览</b> · 连接状态、时间问候与底部随时对话栏</sub>
+    </td>
+  </tr>
+</table>
+
+#### 🎬 多形态角色与 CG 展示（VRM 3D · Live2D · 纯净 CG · 自定义 3D 作品）
+
+支持在快捷面板一键切换 **VRM 3D 实时空间**、**Live2D 动态立绘**（含物理摆动与 12 种表情）、**纯净 CG 背景欣赏**、**透明桌面小窗（`Ctrl+Alt+K`）**，以及自己在 **Kei Studio** 中创作导入的任意自定义 3D 房间与演出作品：
+
+<p align="center">
+  <img src="./docs/showcase/desktop-modes-cg-zh.png" alt="VRM 3D、Live2D、纯净 CG 与自定义作品场景展示" width="100%" />
+</p>
+
+#### 🧩 桌面插件实战（毛玻璃扩展面板 + 3D 房间道具/动作联动）
+
+右上角「扩展」可随时唤出各类独立插件——如 **音乐播放器**（自动在 3D 桌面上摆出复古收音机并让 Kei 戴上耳机律动）、**专注计时器**（顶栏常驻 `25:00` 倒计时）、**工作冲刺＆任务板**（联动桌前专注打字）与 **Bilibili 伴看**：
+
+<p align="center">
+  <img src="./docs/showcase/desktop-plugins-live-zh.png" alt="Kei Desktop 各类桌面插件实机演示" width="100%" />
+</p>
+
+#### 🌐 中 / 日双语无损实时切换
+
+<table>
+  <tr>
+    <td width="50%" align="center">
       <img src="./docs/showcase/desktop-quickpanel-zh.png" alt="简体中文操作面板" width="100%" /><br/>
-      <sub><b>简体中文模式</b> · 快捷面板与一键语言切换</sub>
+      <sub><b>简体中文模式</b> · 快捷面板一键切换语言、主题与角色形态</sub>
     </td>
     <td width="50%" align="center">
       <img src="./docs/showcase/desktop-quickpanel-ja.png" alt="日本語操作パネル" width="100%" /><br/>
-      <sub><b>日本語モード</b> · 无需重启，全界面即时无损切换</sub>
+      <sub><b>日本語モード</b> · 无需重启，全界面与管理后台/Studio 即时同步切换</sub>
     </td>
   </tr>
 </table>

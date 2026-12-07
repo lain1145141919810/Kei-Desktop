@@ -36,11 +36,50 @@
 
 ## 📸 実機スクリーンショット
 
-### 1. 3D デスクトップ ＆ 日中バイリンガル切替
+### 1. 🏠 3D デスクトップ：天気＆時間システム・CG／Live2D・拡張プラグイン・日中切替
+
+Kei Desktop は 3D ルーム（「シャーレ執務室」および実機制作した「深夜のワーク＆レコードスタジオ」を同梱）を舞台に、**リアルタイム時刻＆天気システム（環境音合成付）**、**VRM 3D / Live2D / CG / 透明小窓の 4 形態切替**、**各種デスクトップ拡張プラグイン**、そして **日本語 / 简体中文のリアルタイム切替** を備えています。
+
+> 💡 **すべて Kei Studio で自作可能**：ここで紹介している **3D ルーム・CG／Live2D／VRM 演出・時間帯＆天気のカスタムルック／シェーダー・3D 小物配置・そして連動プラグインまで、すべて `Kei Studio` を使って自分で構築（または AI エージェントと共同制作）できます！**
+
+#### 🌦️ リアルタイム時間遷移 ＆ 天気システム（7 時間帯 × 6 天気 × 4 画質）
+
+現実の時刻・季節に合わせて太陽角度や「今日の天気」が自動で変化し、窓外の **晴れ・曇り・雨・雪・霧・雷雨** に連動して雨音・風音・雪の静けさ・鳥や虫の声をリアルタイム合成します（「1日を早送り」で 40 秒の昼夜遷移も鑑賞可能）：
 
 <p align="center">
-  <img src="./docs/showcase/desktop-room-zh.png" alt="Kei Desktop 3D ステージ" width="100%" />
+  <img src="./docs/showcase/desktop-time-weather-ja.png" alt="Kei Desktop リアルタイム時間遷移＆天気システム" width="100%" />
 </p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/showcase/desktop-film-settings-zh.png" alt="光と時間コントロールパネル" width="100%" /><br/>
+      <sub><b>光と時間パネル</b> · 7 つの時間帯・6 種の天気・1日を早送り・Eco/Balanced/Cinematic/Ultra 画質</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/showcase/desktop-room-zh.png" alt="Kei Desktop 3D ステージ概覧" width="100%" /><br/>
+      <sub><b>3D デスクトップ待機画面</b> · 接続状態・挨拶カード・チャットバー</sub>
+    </td>
+  </tr>
+</table>
+
+#### 🎬 多彩な表示モード（VRM 3D・Live2D・CG 背景・自作 3D 作品）
+
+ワンクリックで **VRM 3D 空間**、**Live2D 立ち絵**（物理演算＋12 表情）、**純粋 CG 背景ビュー**、**透明小窓（`Ctrl+Alt+K`）**、さらに **Kei Studio** で自作した 3D 部屋や演出作品へ自由に切り替えられます：
+
+<p align="center">
+  <img src="./docs/showcase/desktop-modes-cg-ja.png" alt="VRM 3D・Live2D・CG・自作シーン実機一覧" width="100%" />
+</p>
+
+#### 🧩 デスクトップ拡張プラグイン実機（3D 道具＆キャラ演出とリアルタイム連動）
+
+右上「拡張」から **ミュージック**（机上にレトロラジオを出現させ、再生中はヘッドフォン装着＆リズム連動）、**集中タイマー**（上部バーに `25:00` 常駐）、**作業スプリント＆デスクボード**、**Bilibili 同時視聴** などをすりガラスパネルで即座に呼び出せます：
+
+<p align="center">
+  <img src="./docs/showcase/desktop-plugins-live-ja.png" alt="Kei Desktop 拡張プラグイン実機ギャラリー" width="100%" />
+</p>
+
+#### 🌐 日本語 / 简体中文リアルタイム切替
 
 <table>
   <tr>
@@ -50,7 +89,7 @@
     </td>
     <td width="50%" align="center">
       <img src="./docs/showcase/desktop-quickpanel-zh.png" alt="简体中文操作面板" width="100%" /><br/>
-      <sub><b>简体中文モード</b> · 再起動なしで全 UI がリアルタイムに切り替わります</sub>
+      <sub><b>简体中文モード</b> · 再起動なしで全 UI・管理画面・Studio が即時同期切替</sub>
     </td>
   </tr>
 </table>
