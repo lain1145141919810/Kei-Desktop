@@ -1,0 +1,30 @@
+schemaVersion: 1
+apiVersion: 1
+id: me.workboard
+name: "作業スプリント＆デスクボード"
+version: "1.0.0"
+requiresFeatures: [plugin-pages-v1, background-pages-v1, character-stage-v1, companion-v1]
+permissions: [workboard.read, workboard.control, character.stage, companion.situation, companion.remark]
+actions:
+  - {id: status, scope: workboard.read}
+  - {id: task.add, scope: workboard.control}
+  - {id: task.toggle, scope: workboard.control}
+  - {id: task.delete, scope: workboard.control}
+  - {id: sprint.start, scope: workboard.control}
+  - {id: sprint.pause, scope: workboard.control}
+  - {id: sprint.resume, scope: workboard.control}
+  - {id: sprint.break, scope: workboard.control}
+  - {id: sprint.complete, scope: workboard.control}
+  - {id: notice.take, scope: workboard.control}
+entries:
+  - id: board
+    title: "作業スプリント＆デスクボード"
+    slot: extensions
+    icon: "仕"
+    page: page.html
+    actions: [status, task.add, task.toggle, task.delete, sprint.start, sprint.pause, sprint.resume, sprint.break, sprint.complete]
+  - id: engine
+    title: "スプリント連携"
+    slot: background
+    page: engine.html
+    actions: [status, notice.take]

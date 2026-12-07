@@ -1,0 +1,431 @@
+{
+  "kind": "kei-content",
+  "format": 3,
+  "id": "me.studio-59a27fe2",
+  "version": "1.0.3",
+  "title": "深夜のワーク＆レコードスタジオ",
+  "author": "Lain",
+  "license": "CC0-1.0",
+  "description": "22時30分の雨窓と琥珀の机灯。木製ピアノスツール、接地影、待機・着席・コーヒー・音楽鑑賞を見直した改訂版。",
+  "requires": [],
+  "motions": [
+    {
+      "id": "me.studio-59a27fe2/part-11",
+      "title": "雨の夜のくつろぎ立ち",
+      "file": "motions/part-11.vrma",
+      "loop": true
+    },
+    {
+      "id": "me.studio-59a27fe2/part-5",
+      "title": "キーボードを打つ集中ループ",
+      "file": "motions/part-5.vrma",
+      "loop": true
+    },
+    {
+      "id": "me.studio-59a27fe2/part-9",
+      "title": "横から近づいてピアノスツールに腰掛ける",
+      "file": "motions/part-9.vrma",
+      "loop": false
+    },
+    {
+      "id": "me.studio-59a27fe2/part-8",
+      "title": "陶器マグでひと息",
+      "file": "motions/part-8.vrma",
+      "loop": false
+    },
+    {
+      "id": "me.studio-59a27fe2/part-7",
+      "title": "ヘッドフォンで夜のリズム",
+      "file": "motions/part-7.vrma",
+      "loop": true
+    }
+  ],
+  "scenes": [
+    {
+      "id": "me.studio-59a27fe2/part-2",
+      "title": "深夜のワーク＆レコードスタジオ",
+      "file": "scenes/part-2.glb",
+      "home": "anchor.stand.home",
+      "camera": "camera.main",
+      "look": "me.studio-59a27fe2/midnight-work-look",
+      "idle": "me.studio-59a27fe2/part-11"
+    }
+  ],
+  "props": [
+    {
+      "id": "me.studio-59a27fe2/part-3",
+      "title": "夜更けの陶器マグ",
+      "file": "props/part-3.glb"
+    }
+  ],
+  "wearables": [
+    {
+      "id": "me.studio-59a27fe2/part-4",
+      "title": "真鍮のモニターヘッドフォン",
+      "file": "wearables/part-4.glb",
+      "bone": "head",
+      "scale": 1,
+      "offset": [
+        0,
+        0.005,
+        0.006
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "slot": "headphones"
+    }
+  ],
+  "performances": [
+    {
+      "id": "me.studio-59a27fe2/midnight-room-relax",
+      "scene": "me.studio-59a27fe2/part-2",
+      "title": "雨の夜にくつろぐ",
+      "anchor": {
+        "type": "stand",
+        "name": "anchor.stand.home"
+      },
+      "motion": "me.studio-59a27fe2/part-11",
+      "expression": "smallSmile",
+      "loop": true
+    },
+    {
+      "id": "me.studio-59a27fe2/midnight-focused-work",
+      "scene": "me.studio-59a27fe2/part-2",
+      "title": "デスクに向かって集中",
+      "anchor": {
+        "type": "seat",
+        "name": "anchor.seat.desk"
+      },
+      "motion": "me.studio-59a27fe2/part-5",
+      "camera": "camera.desk",
+      "loop": true,
+      "expression": "focused_work",
+      "steps": [
+        {
+          "anchor": {
+            "type": "seat",
+            "name": "anchor.seat.desk"
+          },
+          "camera": "camera.desk",
+          "motion": {
+            "start": "me.studio-59a27fe2/part-9",
+            "loop": "me.studio-59a27fe2/part-5"
+          },
+          "expression": "focused_work"
+        }
+      ],
+      "moves": {}
+    },
+    {
+      "id": "me.studio-59a27fe2/midnight-coffee-break",
+      "scene": "me.studio-59a27fe2/part-2",
+      "title": "コーヒーでひと息",
+      "anchor": {
+        "type": "stand",
+        "name": "anchor.stand.coffee"
+      },
+      "motion": "me.studio-59a27fe2/part-8",
+      "loop": false,
+      "expression": "relaxed_sip",
+      "hold": [
+        {
+          "prop": "me.studio-59a27fe2/part-3",
+          "hand": "right",
+          "offset": [
+            -0.06,
+            0.003,
+            0.011
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me.studio-59a27fe2/midnight-music-sway",
+      "scene": "me.studio-59a27fe2/part-2",
+      "title": "レコードに合わせて揺れる",
+      "anchor": {
+        "type": "stand",
+        "name": "anchor.stand.vinyl"
+      },
+      "motion": "me.studio-59a27fe2/part-7",
+      "loop": true,
+      "expression": "music_sway",
+      "wear": [
+        "me.studio-59a27fe2/part-4"
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "base": "standard",
+      "exposure": 0.78,
+      "environment": 0.43,
+      "background": "#43516a",
+      "shadows": true,
+      "sun": {
+        "intensity": 0,
+        "warmth": 0,
+        "angle": 0
+      },
+      "lamps": {
+        "intensity": 0.85
+      },
+      "grade": {
+        "contrast": 0.96,
+        "saturation": 0.99,
+        "warmth": 0.035,
+        "vignette": 0.04
+      },
+      "bloom": {
+        "strength": 0,
+        "threshold": 1.38
+      },
+      "outline": 0,
+      "materials": [
+        {
+          "match": "^head$",
+          "kind": "tweak",
+          "target": "character",
+          "tint": "#e6d5d5",
+          "emissive": 0.12
+        },
+        {
+          "match": "^(tf|yf2)$",
+          "kind": "tweak",
+          "target": "character",
+          "tint": "#d4dae3",
+          "emissive": 0.1
+        },
+        {
+          "match": "^(body|yf1)$",
+          "kind": "tweak",
+          "target": "character",
+          "tint": "#ede2e7",
+          "emissive": 0.14
+        }
+      ],
+      "passes": [
+        {
+          "post": "looks/midnight-grade.glsl",
+          "uniforms": {
+            "strength": 1
+          }
+        },
+        {
+          "post": "looks/midnight-contact.glsl",
+          "uniforms": {
+            "strength": 0.94
+          }
+        }
+      ],
+      "id": "me.studio-59a27fe2/midnight-work-look",
+      "title": "雨窓と琥珀灯"
+    }
+  ],
+  "works": [
+    {
+      "id": "me.studio-59a27fe2/tgvdqt6u",
+      "title": "深夜のワーク＆レコードスタジオ",
+      "work": {
+        "bindings": {
+          "objects": {
+            "me.studio-59a27fe2/part-2:object.coffee_mug": "perform:me.studio-59a27fe2/midnight-coffee-break",
+            "me.studio-59a27fe2/part-2:object.side_display": "page:kei.bilibili/bilibili",
+            "me.studio-59a27fe2/part-2:object.vinyl_player": "page:kei.music/player",
+            "me.studio-59a27fe2/part-2:object.work_terminal": "page:me.workboard/board"
+          },
+          "roles": {},
+          "rules": {
+            "agent.running": "me.studio-59a27fe2/midnight-focused-work",
+            "plugin:kei.music:music.playing": "me.studio-59a27fe2/midnight-music-sway",
+            "plugin:me.workboard:workboard.break": "me.studio-59a27fe2/midnight-coffee-break",
+            "plugin:me.workboard:workboard.working": "me.studio-59a27fe2/midnight-focused-work"
+          }
+        },
+        "character": "kei",
+        "format": 1,
+        "kind": "kei-work",
+        "layout": {
+          "pieces": {},
+          "items": [],
+          "places": {}
+        },
+        "look": "me.studio-59a27fe2/midnight-work-look",
+        "performances": [
+          "me.studio-59a27fe2/midnight-room-relax",
+          "me.studio-59a27fe2/midnight-focused-work",
+          "me.studio-59a27fe2/midnight-coffee-break",
+          "me.studio-59a27fe2/midnight-music-sway",
+          "kei.official-office/cheer"
+        ],
+        "scene": "me.studio-59a27fe2/part-2",
+        "time": 22.5,
+        "title": "深夜のワーク＆レコードスタジオ"
+      }
+    }
+  ],
+  "fits": {
+    "kei": {
+      "armSpread": 0,
+      "seatOffset": 0,
+      "accessoryScale": 1,
+      "hands": {
+        "left": {
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "right": {
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "points": {},
+      "faces": {},
+      "spring": {
+        "stiffness": 1,
+        "gravity": 1,
+        "drag": 1
+      },
+      "look": {
+        "shade": -0.28,
+        "outline": 0.97,
+        "rim": 0.23
+      },
+      "expressions": {
+        "focused_work": {
+          "label": "静かな集中",
+          "morphs": [
+            [
+              "keiLids.thoughtful",
+              0.4
+            ],
+            [
+              "keiLips.serious",
+              0.22
+            ]
+          ],
+          "from": []
+        },
+        "music_sway": {
+          "label": "音楽に耳を澄ます",
+          "morphs": [
+            [
+              "keiLids.relaxed",
+              0.46
+            ],
+            [
+              "keiLips.smallSmile",
+              0.57
+            ]
+          ],
+          "from": []
+        },
+        "relaxed_sip": {
+          "label": "コーヒーでひと息",
+          "morphs": [
+            [
+              "keiLids.relieved",
+              0.51
+            ],
+            [
+              "keiLips.gentle",
+              0.28
+            ]
+          ],
+          "from": []
+        }
+      },
+      "wear": {
+        "me.workshop/part-4": {
+          "attach": "head",
+          "offset": [
+            0,
+            0.002,
+            0.004
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "me.studio-59a27fe2/part-4": {
+          "attach": "head",
+          "offset": [
+            0,
+            0.002,
+            0.004
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        }
+      },
+      "held": {
+        "me.workshop/part-3": {
+          "hand": "right",
+          "offset": [
+            -0.002,
+            -0.001,
+            0.002
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "me.studio-59a27fe2/part-3": {
+          "hand": "right",
+          "offset": [
+            -0.002,
+            -0.001,
+            0.002
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "runtime": {
+    "universal": 2,
+    "layout": 1
+  },
+  "built": {
+    "by": "Kei Studio",
+    "at": "2026-12-06T17:14:14.444Z",
+    "ok": true
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>画面観察</title>
+<body>
+  <h1>画面観察</h1>
+  <output id="status" aria-live="polite"></output>
+  <button id="select">観察対象を選ぶ</button>
+  <button id="stop">停止</button>
+  <script>
+    const output = document.getElementById('status');
+    parent.postMessage({type:'kei:call', id:'status', action:'status', arguments:{}}, '*');
+    document.getElementById('select').onclick = () =>
+      parent.postMessage({type:'kei:capture-request', id:'select', enabled:true}, '*');
+    document.getElementById('stop').onclick = () =>
+      parent.postMessage({type:'kei:capture-request', id:'stop', enabled:false}, '*');
+    window.addEventListener('message', ({source,data}) => {
+      if (source !== parent) return;
+      if (data?.type === 'kei:result') output.textContent = data.ok
+        ? (data.result.enabled ? '観察中' : '停止中') : data.error.message;
+      if (data?.type === 'kei:event' && data.topic === 'observation.changed')
+        output.textContent = data.data.enabled ? '観察中' : '停止中';
+    });
+  </script>
+</body>
+</html>

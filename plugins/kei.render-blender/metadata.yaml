@@ -1,0 +1,18 @@
+schemaVersion: 1
+apiVersion: 1
+id: kei.render-blender
+name: "Blender レンダラー（外部プログラムの見本）"
+version: "1.0.0"
+requiresFeatures: [plugin-pages-v1, renderer-pages-v1, config-schema-v1]
+permissions: [render.scene, blender.render]
+actions:
+  - {id: have, scope: blender.render}
+  - {id: upload, scope: blender.render}
+  - {id: render, scope: blender.render}
+  - {id: result, scope: blender.render}
+entries:
+  - id: still
+    title: "Blender（Cycles の一枚絵）"
+    slot: renderer
+    page: render.html
+    actions: [have, upload, render, result]

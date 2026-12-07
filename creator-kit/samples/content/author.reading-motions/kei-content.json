@@ -1,0 +1,196 @@
+{
+  "kind": "kei-content",
+  "format": 2,
+  "id": "author.reading-motions",
+  "version": "1.2.0",
+  "title": "読書のしぐさ",
+  "author": "見本の作者B（モーション）",
+  "license": "CC0-1.0",
+  "description": "椅子で本を読む・顔を上げて話す・立って待つ・一息つく（立ち上がって窓辺へ歩き、伸びをして眺め、戻って座る）。どの VRM 1.0 キャラクターでも、座れる場所のある部屋で使えます。窓辺（anchor.window）があれば一息つけます。読書のあいだは眼鏡をかけます（「小物いろいろ」を入れているとき）。",
+  "motions": [
+    {
+      "id": "author.reading-motions/sit-read",
+      "title": "座って読む",
+      "file": "motions/sit-read.vrma"
+    },
+    {
+      "id": "author.reading-motions/sit-talk",
+      "title": "座ったまま顔を上げて話す",
+      "file": "motions/sit-talk.vrma"
+    },
+    {
+      "id": "author.reading-motions/stand-idle",
+      "title": "立って待つ",
+      "file": "motions/stand-idle.vrma"
+    },
+    {
+      "id": "author.reading-motions/stand-up",
+      "title": "立ち上がる",
+      "file": "motions/stand-up.vrma",
+      "loop": false
+    },
+    {
+      "id": "author.reading-motions/sit-down",
+      "title": "座る",
+      "file": "motions/sit-down.vrma",
+      "loop": false
+    },
+    {
+      "id": "author.reading-motions/walk",
+      "title": "歩く",
+      "file": "motions/walk.vrma",
+      "loop": true
+    },
+    {
+      "id": "author.reading-motions/stretch",
+      "title": "伸びをする",
+      "file": "motions/stretch.vrma",
+      "loop": false
+    },
+    {
+      "id": "author.reading-motions/gaze-out",
+      "title": "窓の外を眺める",
+      "file": "motions/gaze-out.vrma",
+      "loop": true
+    }
+  ],
+  "props": [
+    {
+      "id": "author.reading-motions/book",
+      "title": "開いた本",
+      "file": "book.glb"
+    }
+  ],
+  "performances": [
+    {
+      "id": "author.reading-motions/reading",
+      "title": "椅子で本を読む",
+      "anchor": {
+        "type": "seat"
+      },
+      "camera": "auto",
+      "motion": {
+        "loop": "author.reading-motions/sit-read"
+      },
+      "hold": [
+        {
+          "prop": "author.reading-motions/book",
+          "hand": "left",
+          "offset": [
+            0.06,
+            0.02,
+            0.06
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "talk": {
+        "motion": "author.reading-motions/sit-talk",
+        "look": "camera",
+        "overlay": "right-arm"
+      },
+      "wear": [
+        "author.accessories/glasses"
+      ],
+      "moves": {
+        "walk": "author.reading-motions/walk",
+        "standUp": "author.reading-motions/stand-up",
+        "sitDown": "author.reading-motions/sit-down"
+      }
+    },
+    {
+      "id": "author.reading-motions/waiting",
+      "title": "立って待つ",
+      "anchor": {
+        "type": "stand"
+      },
+      "motion": {
+        "loop": "author.reading-motions/stand-idle"
+      },
+      "talk": {
+        "look": "camera",
+        "overlay": "upper"
+      }
+    },
+    {
+      "id": "author.reading-motions/break",
+      "title": "一息つく（窓辺で伸びをして戻る）",
+      "moves": {
+        "walk": "author.reading-motions/walk",
+        "standUp": "author.reading-motions/stand-up",
+        "sitDown": "author.reading-motions/sit-down"
+      },
+      "steps": [
+        {
+          "anchor": {
+            "type": "window"
+          },
+          "via": [
+            "anchor.walk.aisle",
+            "anchor.walk.by-window"
+          ],
+          "camera": "track",
+          "motion": {
+            "start": "author.reading-motions/stretch",
+            "loop": "author.reading-motions/gaze-out"
+          },
+          "seconds": 9,
+          "expression": "relaxed",
+          "talk": {
+            "look": "camera",
+            "overlay": "upper"
+          }
+        },
+        {
+          "anchor": {
+            "type": "seat"
+          },
+          "via": [
+            "anchor.walk.by-window",
+            "anchor.walk.aisle"
+          ],
+          "camera": "auto",
+          "motion": {
+            "loop": "author.reading-motions/sit-read"
+          },
+          "hold": [
+            {
+              "prop": "author.reading-motions/book",
+              "hand": "left",
+              "offset": [
+                0.06,
+                0.02,
+                0.06
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "wear": [
+            "author.accessories/glasses"
+          ],
+          "talk": {
+            "motion": "author.reading-motions/sit-talk",
+            "look": "camera",
+            "overlay": "right-arm"
+          }
+        }
+      ]
+    }
+  ],
+  "bindings": {
+    "rules": {
+      "reading.open": "author.reading-motions/reading",
+      "agent.running": "author.reading-motions/reading",
+      "agent.succeeded": "author.reading-motions/break",
+      "focus.break": "author.reading-motions/break"
+    }
+  }
+}

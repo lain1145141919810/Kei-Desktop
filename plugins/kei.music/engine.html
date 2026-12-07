@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ミュージック（再生）</title>
+<body>
+<audio id="audio" preload="auto"></audio>
+<script>
+"use strict";
+// ---- what Kei wears and how she spends her time while this plugin runs. Lengths: half the width of her head = 1.
+const WHITE = "#f3f1ee", DARK = "#23252f", PINK = "#ef5a8a", SOFT = "#34363f", LIGHT = "#7fe3ff";
+const arc = (r, up, from, to, n, z) => Array.from({ length: n }, (_, i) => { const a = (from + (to - from) * i / (n - 1)) * Math.PI / 180; return [r * Math.cos(a), up * Math.sin(a) + .06, z]; });
+const HEADPHONES = [{ bone: "head", parts: [
+    { shape: "tube", color: WHITE, path: arc(1.2, 1.36, 14, 166, 15, -.12), width: .24, thick: .085 },
+    { shape: "tube", color: SOFT, path: arc(1.135, 1.29, 46, 134, 11, -.12), width: .2, thick: .1 },
+    { shape: "tube", color: PINK, path: arc(1.246, 1.408, 60, 120, 9, -.12), width: .07, thick: .02 },
+    { shape: "solid", mirror: true, color: DARK, at: [1.2, .3, -.12], size: [.075, .2, .1], square: [.35, .35] },
+    { shape: "solid", mirror: true, color: SOFT, at: [1.06, -.02, -.1], size: [.13, .4, .36], square: [.55, 0] },
+    { shape: "solid", mirror: true, color: WHITE, at: [1.2, -.02, -.1], size: [.13, .43, .39], square: [.5, 0] },
+    { shape: "solid", mirror: true, color: DARK, at: [1.315, -.02, -.1], size: [.035, .3, .27], square: [.4, 0] },
+    { shape: "solid", mirror: true, color: PINK, at: [1.34, -.02, -.1], size: [.022, .19, .17], square: [.3, 0] },
+    { shape: "solid", mirror: true, color: LIGHT, glow: .9, at: [1.355, -.02, -.1], size: [.014, .07, .065] },
+] }];
+// The little player on her desk. Lengths: 1 = 10 cm. Its lamp and its display show whether it plays.
+const SIZE = 1.35, bigger = p => ({ ...p, ...Object.fromEntries(["at", "size"].filter(k => p[k]).map(k => [k, p[k].map(v => v * SIZE)])), ...(p.path ? { path: p.path.map(q => q.map(v => v * SIZE)), width: p.width * SIZE, thick: p.thick * SIZE } : {}) });
+const player = on => [{ id: "cd", spot: "desk", label: on ? "CDプレーヤー（止める）" : "CDプレーヤー（音楽を聴く）", parts: [
+    { shape: "solid", mirror: true, color: DARK, at: [.72, .06, .5], size: [.14, .06, .14], square: [.7, 0] },
+    { shape: "solid", mirror: true, color: DARK, at: [.72, .06, -.5], size: [.14, .06, .14], square: [.7, 0] },
+    { shape: "solid", finish: "laminate", color: "#f2efe9", at: [0, .38, 0], size: [1.05, .28, .88], square: [.82, .72] },
+    { shape: "solid", finish: "laminate", color: PINK, at: [0, .3, 0], size: [1.06, .05, .89], square: [.6, .74] },
+    { shape: "solid", finish: "metal", color: "#c9ced6", at: [0, .67, -.06], size: [.72, .035, .72], square: [.85, 0] },
+    { shape: "solid", finish: "ceramic", color: on ? "#bfe6f5" : "#8f97a6", at: [0, .7, -.06], size: [.64, .02, .64], square: [.85, 0] },
+    { shape: "solid", finish: "ceramic", color: "#d9dde4", at: [0, .715, -.06], size: [.27, .016, .27], square: [.85, 0] },
+    { shape: "solid", finish: "metal", color: PINK, at: [0, .735, -.06], size: [.09, .03, .09], square: [.8, 0] },
+    { shape: "solid", color: DARK, at: [-.12, .46, .885], size: [.36, .11, .03], square: [.7, .7] },
+    { shape: "solid", color: on ? LIGHT : "#33404a", glow: on ? 1 : 0, at: [-.12, .46, .905], size: [.29, .07, .018], square: [.6, .6] },
+    { shape: "solid", finish: "metal", color: "#c9ced6", at: [.5, .46, .89], size: [.1, .1, .05], square: [.2, .2] },
+    { shape: "solid", finish: "metal", color: "#c9ced6", at: [.74, .46, .89], size: [.07, .07, .04], square: [.2, .2] },
+    { shape: "solid", mirror: true, finish: "metal", color: "#b9bec8", at: [.98, .46, .28], size: [.1, .1, .16], square: [.3, .3] },
+    { shape: "tube", finish: "metal", color: "#b9bec8", path: [[-.9, .6, -.7], [-.95, .98, -.78], [0, 1.1, -.8], [.95, .98, -.78], [.9, .6, -.7]], width: .09, thick: .07 },
+].map(bigger) }];
+const PUT_ON = { seconds: 2.4, keys: [
+    { at: .4, left: { hand: "ear", shape: "relaxed" }, right: { hand: "ear", shape: "relaxed" }, head: { pitch: 8 } },
+    { at: .62, left: { hand: "ear", shape: "relaxed" }, right: { hand: "ear", shape: "relaxed" }, head: { pitch: 4 } },
+] };
+
+// ---- the plugin's own actions
+let serial = 0;
+const waiting = new Map();
+function ask(message) { return new Promise((done, fail) => { const id = "e" + ++serial; waiting.set(id, [done, fail]); parent.postMessage({ id, ...message }, "*"); setTimeout(() => waiting.delete(id) && fail(new Error("timeout")), 35000); }); }
+const call = (action, args = {}) => ask({ type: "kei:call", action, arguments: args });
+const stage = state => ask({ type: "kei:stage", state });
+const tell = (type, data) => ask({ type, data });
+let shell = { speaking: false, recording: false, ready: true };
+addEventListener("message", ({ source, data }) => {
+    if (source !== parent || !data) return;
+    if (data.type === "kei:result" && waiting.has(data.id)) { const [done, fail] = waiting.get(data.id); waiting.delete(data.id); data.ok ? done(data.result) : fail(Object.assign(new Error(data.error?.code), { code: data.error?.code })); }
+    else if (data.type === "kei:event" && data.topic === "music.changed") sync();
+    else if (data.type === "kei:prop" && data.id === "cd") press();
+    else if (data.type === "kei:shell") { shell = data; soften(); dress(); play(); }
+});
+
+// ---- what the music is like, measured from the sound itself
+function listen(x, rate) {
+    const hop = Math.round(rate * .02), n = Math.floor(x.length / hop), energy = new Float32Array(n), lows = new Float32Array(n), k = 1 - Math.exp(-2 * Math.PI * 180 / rate);
+    let low = 0, sum = 0, bass = 0, steps = 0;
+    for (let f = 0; f < n; f++) {
+        let e = 0, l = 0;
+        for (let i = f * hop; i < (f + 1) * hop; i++) { const v = x[i]; low += (v - low) * k; e += v * v; l += low * low; if (i) steps += (v - x[i - 1]) ** 2; }
+        energy[f] = e / hop; lows[f] = l / hop; sum += e; bass += l;
+    }
+    if (n < 200 || sum / (n * hop) < 1e-8) return null;
+    // Beat: how the beginnings of sounds repeat.
+    const onset = new Float32Array(n), log = v => Math.log(v + 1e-6);
+    let mean = 0;
+    for (let f = 1; f < n; f++) { onset[f] = Math.max(0, log(energy[f]) - log(energy[f - 1])) + Math.max(0, log(lows[f]) - log(lows[f - 1])); mean += onset[f]; }
+    mean /= n;
+    let own = 0;
+    for (let f = 0; f < n; f++) { onset[f] -= mean; own += onset[f] ** 2; }
+    let best = 0, bpm = 0, strength = 0;
+    for (let b = 58; b <= 182; b++) {
+        const lag = 60 / b / .02, at = Math.floor(lag), t = lag - at;
+        let s = 0;
+        for (let f = 0; f + at + 1 < n; f++) s += onset[f] * (onset[f + at] * (1 - t) + onset[f + at + 1] * t);
+        const w = s / own * Math.exp(-.5 * (Math.log2(b / 108) / .75) ** 2);
+        if (w > best) { best = w; bpm = b; strength = s / own; }
+    }
+    const db = v => 10 * Math.log10(v + 1e-9), quarter = [0, 1, 2, 3].map(q => { let s = 0; const a = Math.floor(n * q / 4), z = Math.floor(n * (q + 1) / 4); for (let f = a; f < z; f++) s += energy[f]; return db(s / (z - a)); });
+    const sorted = [...energy].sort((a, b) => a - b);
+    return { bpm, strength, loud: db(sum / (n * hop)), bass: bass / sum, bright: Math.sqrt(steps / sum) * rate / (2 * Math.PI), swing: db(sorted[Math.floor(n * .95)]) - db(sorted[Math.floor(n * .2)]), quarter };
+}
+function words(m) {
+    if (!m) return {};
+    const out = {}, pace = m.bpm < 80 ? "ゆったり" : m.bpm < 112 ? "歩くくらい" : m.bpm < 140 ? "軽快" : "速い";
+    out["速さ"] = m.strength > .12 ? `${pace}（およそ${m.bpm}拍/分）` : "拍のはっきりしない、漂うような流れ";
+    out["音の色"] = (m.bright > 2600 ? "高い音がきらきら明るい" : m.bright < 1100 ? "やわらかく丸い音" : "明るさは中くらい") + (m.bass > .5 ? "、低音が厚い" : m.bass < .12 ? "、低音は軽い" : "");
+    out["強さ"] = (m.loud > -13 ? "音圧が高く力強い" : m.loud < -24 ? "静かで小さな音" : "ほどよい音量") + (m.swing > 22 ? "、静と動の差が大きい" : m.swing < 9 ? "、終始ならされた音量" : "");
+    const [a, b, c, d] = m.quarter, high = Math.max(a, b, c, d);
+    out["流れ"] = high - Math.min(a, b, c, d) < 3 ? "初めから終わりまで同じ調子" : high === a ? "はじめが強く、だんだん落ち着く" : high === d ? "終わりに向かって盛り上がる" : high === c ? "後半に山場がある" : "前半に山場がある";
+    return out;
+}
+const known = new Map();
+async function study(track, blob) {
+    if (known.has(track.id) || !blob || blob.size > 40e6 || typeof OfflineAudioContext === "undefined") return;
+    known.set(track.id, {});
+    if (known.size > 200) known.delete(known.keys().next().value);
+    try {
+        const buffer = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await blob.arrayBuffer());
+        // Six minutes are enough for an impression.
+        const take = Math.min(buffer.length, 16000 * 360), mono = new Float32Array(take);
+        for (let ch = 0; ch < buffer.numberOfChannels; ch++) { const d = buffer.getChannelData(ch); for (let i = 0; i < take; i++) mono[i] += d[i] / buffer.numberOfChannels; }
+        known.set(track.id, words(listen(mono, 16000)));
+        inform();
+    } catch { /* she only knows its name then */ }
+}
+
+// ---- sound
+const audio = document.getElementById("audio");
+let now = null, loaded = null, loading = null, kept = null, misses = 0, fading = 0;
+async function fetchTrack(track, still) {
+    if (kept?.id === track.id) return kept.blob;
+    const parts = [];
+    for (let offset = 0; ;) {
+        const r = await call("chunk", { id: track.id, offset });
+        if (!still()) return null;
+        if (r.error) throw Object.assign(new Error(r.error), { code: r.error });
+        const raw = atob(r.data), bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        parts.push(bytes);
+        offset += bytes.length;
+        if (r.end) return new Blob(parts, { type: track.mime });
+        await new Promise(r => setTimeout(r, 60));
+    }
+}
+async function load(track) {
+    if (loaded === track.id || loading === track.id) return;
+    loading = track.id;
+    audio.pause();
+    try {
+        const blob = await fetchTrack(track, () => loading === track.id);
+        if (loading !== track.id) return;
+        if (audio.src) URL.revokeObjectURL(audio.src);
+        audio.src = URL.createObjectURL(blob);
+        loaded = track.id;
+        kept = null;
+        heard = { track, from: now?.seek ?? 0, seconds: 0 };
+        study(track, blob);
+        if (now?.seek) audio.currentTime = now.seek;
+        await play();
+    } catch (error) { if (loading === track.id) await broken(track.id); }
+    finally { if (loading === track.id) loading = null; }
+}
+async function broken(id) {
+    if (++misses > 20) return;
+    loaded = null;
+    try { await call("control", { do: "failed", id }); } catch { /* host is gone */ }
+}
+// The next one is fetched near the end, so that there is no pause between two.
+async function ahead() {
+    const next = now?.next;
+    if (!next || next.id === loaded || kept?.id === next.id || ahead.busy) return;
+    ahead.busy = true;
+    try { const blob = await fetchTrack(next, () => now?.next?.id === next.id); if (blob) kept = { id: next.id, blob }; } catch { /* tried again when it is due */ }
+    finally { ahead.busy = false; }
+}
+async function play() {
+    if (!now?.playing || loaded !== now.track?.id || !shell.ready || shell.recording) { if (!audio.paused) audio.pause(); return; }
+    if (audio.paused) try { await audio.play(); } catch (error) { if (error.name === "NotSupportedError") await broken(loaded); }
+}
+// Quieter while Kei speaks.
+function soften() {
+    clearInterval(fading);
+    const to = now ? now.volume ** 1.7 * (shell.speaking ? .22 : 1) : 0;
+    fading = setInterval(() => { const d = to - audio.volume; if (Math.abs(d) < .01) { audio.volume = Math.max(0, Math.min(1, to)); clearInterval(fading); } else audio.volume = Math.max(0, Math.min(1, audio.volume + d * .25)); }, 40);
+}
+audio.addEventListener("ended", () => { const id = loaded; loaded = null; finished(); call("control", { do: "ended", id }).catch(() => {}); });
+audio.addEventListener("error", () => { if (loaded && audio.src) broken(loaded); });
+audio.addEventListener("playing", () => { misses = 0; dress(); inform(); });
+audio.addEventListener("pause", () => { report(); dress(); inform(); });
+audio.addEventListener("timeupdate", () => { if (audio.duration && audio.duration - audio.currentTime < 25) ahead(); });
+function report() { if (loaded && Number.isFinite(audio.duration)) call("report", { id: loaded, position: audio.currentTime, duration: audio.duration }).catch(() => {}); }
+audio.addEventListener("loadedmetadata", report);
+setInterval(() => { if (!audio.paused) { report(); if (heard) heard.seconds += 3; } }, 3000);
+
+// ---- Kei
+let worn = "", tried = 0, wearing = false, offTimer = null;
+// Headphones belong to listening. A pause of a few seconds, the gap between two pieces and the microphone do not take them off.
+const REST = 8000;
+function listening() {
+    const on = Boolean(now?.mode && now.playing && now.track);
+    if (on || !now?.mode) { clearTimeout(offTimer); offTimer = null; wearing = on; }
+    else if (wearing && !offTimer) offTimer = setTimeout(() => { offTimer = null; wearing = Boolean(now?.mode && now.playing && now.track); dress(); inform(); }, REST);
+    return wearing;
+}
+async function dress() {
+    if (!now) return;
+    const on = listening(), props = now.cd ? player(Boolean(now.playing && now.track)) : [];
+    const state = on ? { accessories: HEADPHONES, props, activity: "music.playing", activityLabel: "音楽を聴いている", idle: "lounge", idleSeconds: now.idleSeconds, enter: PUT_ON, sound: !audio.paused } : props.length ? { props, sound: !audio.paused } : null, text = JSON.stringify(state);
+    if (text === worn) return;
+    worn = text;
+    try { await stage(state); tried = 0; }
+    catch (error) { if (worn === text && error.code !== "scope_denied" && ++tried < 10) { worn = ""; setTimeout(dress, 4000); } }
+}
+// ---- a press on the player: she listens for a while, then it ends and the headphones come off
+let session = null;
+async function press() {
+    if (!now) return;
+    if (now.playing && now.track) { await leave(); return; }
+    if (now.cdOpen || !now.count) ask({ type: "kei:open", entry: "player" }).catch(() => {});
+    if (!now.count) return;
+    session = { left: now.cdSeconds || Infinity, at: null };
+    try { now = await call("control", { do: "play" }); sync(); } catch { session = null; }
+}
+async function leave() {
+    const ended = session;
+    session = null;
+    clearInterval(fading);
+    const from = audio.volume;
+    for (let i = 1; i <= 12 && !audio.paused; i++) { audio.volume = from * (1 - i / 12); await new Promise(r => setTimeout(r, 110)); }
+    if (ended?.left <= 0) finished(true);
+    try { now = await call("control", { do: "pause" }); } catch { /* host is gone */ }
+    audio.pause();
+    wearing = false; clearTimeout(offTimer); offTimer = null;
+    soften(); dress(); inform();
+}
+setInterval(() => {
+    if (!session) return;
+    if (now && !now.playing) { session = null; return; }       // stopped by hand
+    const t = performance.now();
+    if (!audio.paused) { if (session.at !== null) session.left -= (t - session.at) / 1000; session.at = t; } else session.at = null;
+    if (session.left <= 0) leave();
+}, 250);
+
+// ---- what Kei knows, and what she says about it
+let heard = null, before = null, said = null, saidAt = -Infinity, told = "", toldAt = 0;
+const clean = (t, n) => String(t ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n), name = t => `「${clean(t.title, 80)}」` + (t.artist ? `（${clean(t.artist, 60)}）` : "");
+function situation() {
+    if (!now?.mode) return null;
+    const on = !audio.paused && now.track;
+    if (!on && !wearing) return null;       // nothing to tell: she is not listening
+    if (!now.tell) return on ? "ケイはヘッドフォンで音楽を聴いている。" : "ケイはヘッドフォンを着けている。音楽は止まっている。";
+    const feel = now.track ? Object.entries(known.get(now.track.id) ?? {}).map(([k, v]) => `${k}: ${v}`).join("。") : "";
+    return clean([on ? "ケイはヘッドフォンで音楽を聴いている。" : "ケイはヘッドフォンを着けているが、音楽は止まっている。",
+        now.track ? `${on ? "いまの曲" : "止めた曲"}: ${name(now.track)}${now.track.genre ? "、ジャンル: " + clean(now.track.genre, 40) : ""}。` : "", feel ? `聞こえる感じ: ${feel}。` : "",
+        before && before.id !== now.track?.id ? `1つ前の曲: ${name(before)}。` : "", said ? `さっきケイは${said.about}について「${clean(said.text, 120)}」と言った。` : ""].join(""), 590);
+}
+async function inform() {
+    const text = situation();
+    if (text === told && performance.now() - toldAt < 60000) return;
+    told = text; toldAt = performance.now();
+    try { await tell("kei:situation", text); } catch { toldAt = 0; }
+}
+setInterval(inform, 20000);
+const HABIT = { off: [0, 0], sometimes: [.35, 8 * 60e3], often: [.75, 3 * 60e3] };
+function finished(part = false) {
+    const one = heard;
+    heard = null;
+    if (!one) return;
+    before = one.track;
+    const [chance, gap] = HABIT[now?.comments] ?? HABIT.off, length = audio.duration || 0;
+    // Only a piece she has really heard, and not after each one.
+    if (!now?.mode || !now.tell || one.seconds < (part ? 25 : Math.max(25, length * .55)) || performance.now() - saidAt < gap || Math.random() >= chance) return;
+    setTimeout(() => remark(one.track, length, part), 2500);
+}
+async function remark(track, length, part) {
+    if (!shell.ready || shell.speaking || shell.recording) return;
+    const facts = { "曲名": clean(track.title, 200), ...known.get(track.id) };
+    for (const [k, v] of [["アーティスト", track.artist], ["アルバム", track.record], ["ジャンル", track.genre], ["年", track.year], ["長さ", length ? `${Math.floor(length / 60)}分${Math.floor(length % 60)}秒` : ""]]) if (clean(v, 200)) facts[k] = clean(v, 200);
+    saidAt = performance.now();
+    try {
+        const r = await tell("kei:remark", { event: part ? "ヘッドフォンで曲の一部を聴いて、止めた" : "ヘッドフォンで1曲聴き終えた", facts });
+        if (r?.said) { said = { about: name(track), text: r.text }; inform(); } else if (r?.code === "busy") saidAt = -Infinity;
+    } catch { /* she keeps it to herself */ }
+}
+let busy = false, again = false;
+async function sync() {
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+        do {
+            again = false;
+            const before = now;
+            now = await call("status");
+            if (now.track) {
+                if (loaded !== now.track.id) load(now.track);
+                else if (now.seek !== null && Math.abs(audio.currentTime - now.seek) > 1) { audio.currentTime = now.seek; report(); }
+            } else { loading = null; loaded = null; audio.pause(); }
+            soften();
+            await play();
+            dress();
+            inform();
+        } while (again);
+    } catch { /* the next event tries again */ }
+    finally { busy = false; }
+}
+sync();
+// The list is read in the background at the start; a slow look keeps both sides together without events.
+setInterval(sync, 5000);
+setTimeout(sync, 1200);
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+/* Admin refinements on top of admin.css. */
+:root { --card-line: color-mix(in srgb, var(--ui-text) 9%, transparent); }
+body { font-size: 14px; }
+main { padding: 12px 40px 80px; max-width: 980px; }
+.side { width: 204px; padding: 24px 14px 16px; border-right-color: var(--card-line); }
+.side a, .side-entry { padding: 9px 12px; border-radius: 11px; font-weight: 600; }
+.side a[aria-current], .side-entry[aria-current="true"] { box-shadow: none; }
+h1 { font-size: 24px; letter-spacing: .01em; margin-bottom: 8px; }
+h1::before { display: none; }
+.section-lead { margin: 0 0 20px; }
+.card { padding: 20px 22px; border-color: var(--card-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(16, 32, 64, .04), 0 10px 28px -18px rgba(16, 40, 84, .25); }
+.plugin-card[data-enabled="true"], .model-card[data-state="ready"] { border-left: 1px solid var(--card-line); }
+.section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 28px 0 12px; }
+.section-head .list-title, .section-head .row { margin: 0; }
+.list-title { font-size: 15px; margin-top: 28px; }
+button { transition: background 140ms ease, filter 140ms ease, transform 120ms ease-out; }
+button:not(:disabled):active { transform: scale(.97); }
+.field { gap: 6px; }
+.field input, .field select, .field textarea { height: 38px; border-radius: 11px; border-color: var(--card-line); }
+.field textarea { height: auto; }
+.field select { min-width: 0; width: 100%; }
+.field input::placeholder { color: color-mix(in srgb, var(--ui-sub) 75%, transparent); }
+.field-hint { font-weight: 400; font-size: 11.5px; color: var(--ui-sub); }
+.input-row { display: flex; gap: 8px; }
+.input-row input { flex: 1; min-width: 0; }
+.input-row button { height: 38px; flex: none; }
+
+.segmented-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0; }
+.segmented-label { min-width: 9em; font-size: 13px; font-weight: 600; }
+.segmented-field .segmented { padding: 3px; border-radius: 13px; }
+.segmented-field .segmented button { flex: none; height: 32px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: var(--ui-sub); font-weight: 600; }
+.segmented-field .segmented button:hover { filter: none; color: var(--ui-text); }
+.segmented-field .segmented button[aria-pressed="true"] { background: var(--ui-panel-solid); color: var(--ui-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 4px 10px -4px rgba(0, 0, 0, .2); }
+
+.plain-details { margin-top: 14px; }
+.plain-details > summary, .agent-details > summary { display: inline-block; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ui-accent); }
+.form-message { min-height: 1.6em; margin: 4px 0 0; font-size: 13px; color: var(--ui-sub); }
+.form-message[data-tone="ok"] { color: var(--ui-ok); }
+.form-message[data-tone="bad"] { color: var(--ui-bad); }
+#agent-empty[hidden] { display: none; }
+
+.agent-list { display: grid; gap: 12px; }
+
+.agent-card { padding: 16px 20px; }
+.agent-head { display: flex; align-items: center; gap: 12px; }
+.agent-title { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.agent-title .plugin-id { font-family: inherit; }
+.agent-details { margin-top: 12px; }
+.agent-permissions { margin-top: 18px; padding: 4px 16px 14px; border-radius: 14px; background: var(--ui-sunken); }
+.chip { line-height: 22px; border-radius: 11px; padding: 0 10px; }
+.chip.danger { background: color-mix(in srgb, var(--ui-bad) 14%, transparent); color: var(--ui-bad); }
+.switch-row { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+input.grant-switch {
+    appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px;
+    background: var(--ui-sunken); box-shadow: inset 0 0 0 1px var(--ui-line); cursor: pointer; transition: background 160ms ease;
+}
+input.grant-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ui-panel-solid); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform 160ms ease; }
+input.grant-switch:checked { background: var(--ui-accent); box-shadow: none; }
+input.grant-switch:checked::after { transform: translateX(16px); }
+input.grant-switch:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+/* Enabled plugins: the switches appear with 権限を変更. */
+.grants.compact input.grant-switch { display: none; }
+.plugin-card[data-enabled="true"] .grants:not(.compact) label.grant-row { cursor: pointer; }
+.plugin-card[data-enabled="true"] .grants:not(.compact) .grant-row[data-granted="false"] { opacity: 1; }
+[data-action="apply-grants"][hidden], #executor-list[hidden] { display: none; }
+.task-prompt { flex: 1 1 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.save-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 10px; margin: 16px 0; padding: 10px 12px 10px 20px; border: 1px solid color-mix(in srgb, var(--ui-accent) 35%, var(--card-line)); border-radius: 18px;
+    background: var(--ui-panel-solid); box-shadow: var(--ui-shadow); font-size: 13px; font-weight: 600; }
+.save-bar[hidden] { display: none; }
+.save-bar span { flex: 1; }
+@media (max-width: 760px) { main { padding: 8px 18px 60px; } .segmented-label { min-width: 100%; } }
+@media (prefers-reduced-motion: reduce) { button, input.grant-switch, input.grant-switch::after { transition: none; } }
+
+.custom-models { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--card-line); }
+.custom-row { display: flex; align-items: center; gap: 8px; }
+.custom-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.5; }
+.custom-text :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.custom-text small { font-size: 11px; color: var(--ui-sub); }
+.custom-form { padding: 4px 14px 12px; border-radius: 14px; background: var(--ui-sunken); }
+.custom-form .field :is(input, select) { background-color: var(--ui-panel-solid); }
+.add-custom { align-self: flex-start; }

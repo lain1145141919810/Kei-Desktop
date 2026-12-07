@@ -1,0 +1,19 @@
+{
+  "port": {
+    "type": "int",
+    "default": 9880,
+    "minimum": 1,
+    "maximum": 65535,
+    "description": "Loopback GPT-SoVITS port"
+  },
+  "parameters": {
+    "type": "string",
+    "default": "{}",
+    "description": "Local GPT-SoVITS v2 synthesis options as JSON"
+  },
+  "protocol": {
+    "type": "string",
+    "default": "gsv",
+    "description": "gsv: AstrBot-compatible /tts, kei: original KeiRuntime Aqua voice routing"
+  }
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>スプリント連携</title>
+<script>
+
+const waiting = new Map();
+let sequence = 0;
+function ask(type, fields = {}) {
+  const id = "wb-" + (++sequence);
+  return new Promise((resolve, reject) => {
+    const deadline = setTimeout(() => {
+      waiting.delete(id);
+      reject(new Error("Kei から応答がありません。"));
+    }, 6000);
+    waiting.set(id, {resolve, reject, deadline});
+    parent.postMessage({type, id, ...fields}, "*");
+  });
+}
+const call = (action, args = {}) => ask("kei:call", {action, arguments: args});
+addEventListener("message", ({source, data}) => {
+  if (source !== parent || !data) return;
+  if (data.type === "kei:result" && waiting.has(data.id)) {
+    const pending = waiting.get(data.id);
+    waiting.delete(data.id);
+    clearTimeout(pending.deadline);
+    if (data.ok) pending.resolve(data.result);
+    else pending.reject(new Error(data.error?.message || "操作に失敗しました。"));
+  } else if (data.type === "kei:event" && data.topic === "workboard.changed") {
+    changed();
+  }
+});
+const stage = state => ask("kei:stage", {state});
+const tell = (type, data) => ask(type, {data});
+let mode = null;
+let lastSituation = 0;
+let lastNoticeCheck = -Infinity;
+let inFlight = false;
+let again = false;
+let poll;
+
+function changed() {
+  lastNoticeCheck = -Infinity;
+  sync();
+}
+
+async function sync() {
+  if (inFlight) { again = true; return; }
+  clearTimeout(poll);
+  inFlight = true;
+  let delay = 3000;
+  try {
+    const data = await call("status");
+    const next = data.sprint.paused ? "idle" : data.sprint.phase;
+    const now = performance.now();
+    delay = next === "idle" ? 10000 : 1100;
+    if (next !== mode) {
+      if (next === "working") {
+        await stage({activity: "workboard.working", activityLabel: "作業スプリント中"});
+      } else if (next === "break") {
+        await stage({activity: "workboard.break", activityLabel: "コーヒー休憩中"});
+      } else {
+        await stage(null);
+      }
+      mode = next;
+      lastSituation = -Infinity;
+    }
+    if (next === "working" && now - lastSituation >= 20000) {
+      await tell("kei:situation", "机に向かい、作業スプリントに集中している。").catch(() => {});
+      lastSituation = now;
+    } else if (next !== "working" && lastSituation === -Infinity) {
+      await tell("kei:situation", "").catch(() => {});
+      lastSituation = now;
+    }
+    if (now - lastNoticeCheck >= 4500) {
+      lastNoticeCheck = now;
+      const finished = await call("notice.take");
+      if (finished) {
+        const seconds = finished.seconds;
+        const facts = ["本日の完了回数は" + data.today.completed + "回", "今回の集中時間は" + Math.floor(seconds / 60) + "分" + seconds % 60 + "秒"];
+        tell("kei:remark", {event: "作業スプリントを終えた。短くねぎらう。", facts}).catch(() => {});
+      }
+    }
+  } catch {
+    mode = null;
+    delay = 3000;
+  } finally {
+    inFlight = false;
+    if (again) { again = false; sync(); }
+    else poll = setTimeout(sync, delay);
+  }
+}
+sync();
+</script>
+</html>

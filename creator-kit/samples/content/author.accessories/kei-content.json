@@ -1,0 +1,63 @@
+{
+  "kind": "kei-content",
+  "format": 2,
+  "id": "author.accessories",
+  "version": "1.0.0",
+  "title": "小物いろいろ",
+  "author": "見本の作者D（小物）",
+  "license": "CC0-1.0",
+  "description": "眼鏡・ベレー帽・かばん。キャラクターごとに測った「頭の上」「目の前」「腰の横」に着くので、どのキャラクターにも合います。細かい位置は「合わせ込み」で。",
+  "wearables": [
+    {
+      "id": "author.accessories/glasses",
+      "title": "丸眼鏡",
+      "file": "glasses.glb",
+      "offset": [
+        0,
+        0,
+        0.012
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "attach": "eyes"
+    },
+    {
+      "id": "author.accessories/beret",
+      "title": "ベレー帽",
+      "file": "beret.glb",
+      "offset": [
+        0,
+        -0.012,
+        -0.005
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.72,
+      "attach": "head-top"
+    },
+    {
+      "id": "author.accessories/satchel",
+      "title": "肩かけかばん",
+      "file": "satchel.glb",
+      "offset": [
+        0.035,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "attach": "hip-left"
+    }
+  ]
+}

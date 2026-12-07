@@ -1,0 +1,85 @@
+/* Desktop refinements on top of desktop.css / chat.css: calmer surfaces, clearer hierarchy, the
+   resting dialogue and proposals. Colours come from shared/theme.css. */
+:root {
+    --radius-panel: 20px;
+    --glass: color-mix(in srgb, var(--ui-panel-solid) 82%, transparent);
+    --glass-line: color-mix(in srgb, var(--ui-text) 9%, transparent);
+    --soft-shadow: 0 1px 2px rgba(16, 32, 64, .06), 0 14px 36px -10px rgba(16, 40, 84, .24);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+}
+:root:is([data-theme="schale-night"], [data-theme="yoru"]) {
+    --glass-line: rgba(160, 205, 255, .16);
+    --soft-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 40px -10px rgba(0, 6, 20, .6);
+}
+.ui-panel { border-color: var(--glass-line); box-shadow: var(--soft-shadow); }
+
+/* ---- toolbar and status */
+#shell-toolbar { padding: 5px; gap: 2px; border-radius: 24px; background: var(--glass); }
+.shell-button { height: 34px; border-radius: 17px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.shell-button svg { width: 16px; height: 16px; opacity: .85; }
+.shell-button[aria-expanded="true"] { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.shell-button[aria-expanded="true"] .count-badge { background: var(--ui-accent); color: var(--ui-on-accent); }
+#status { height: 30px; padding: 0 14px 0 12px; border-radius: 15px; background: var(--glass); font-weight: 600; }
+#status[data-state="online"] #connection-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-ok) 20%, transparent); }
+#window-drag-handle { right: 470px; }
+
+/* ---- dialogue */
+#subtitle { padding: 28px 28px 20px; border-radius: 8px var(--radius-panel) var(--radius-panel) var(--radius-panel); background: var(--glass); backdrop-filter: blur(22px) saturate(1.2); }
+#subtitle::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(var(--ui-accent), var(--ui-accent-2, var(--ui-accent))); opacity: .75; }
+.dialogue-speaker { top: -14px; left: 20px; height: 28px; padding: 0 14px; border-radius: 14px; box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--ui-accent) 60%, transparent); }
+#subtitle.is-aside::before { opacity: .35; }
+#user-echo { background: var(--glass); color: var(--ui-sub); font-size: 13px; }
+#subtitle-container :is(#subtitle, #user-echo) {
+    transition: opacity 420ms var(--ease), transform 420ms var(--ease), display 420ms allow-discrete;
+}
+#subtitle-container :is(#subtitle, #user-echo).is-rested { display: none; opacity: 0; transform: translateY(10px); }
+@starting-style { #subtitle-container :is(#subtitle, #user-echo).visible:not(.is-rested) { opacity: 0; transform: translateY(10px); } }
+
+#dialogue-recall { align-self: flex-end; height: 26px; padding: 0 12px; border-radius: 13px; background: var(--glass); color: var(--ui-sub); font-size: 11px; pointer-events: auto;
+    opacity: 0; transition: opacity 220ms ease, color 140ms ease; }
+#dialogue-recall[hidden] { display: none; }
+#subtitle-container:has(#composer:is(:hover, :focus-within)) #dialogue-recall, #dialogue-recall:is(:hover, :focus-visible) { opacity: 1; }
+#dialogue-recall:hover { color: var(--ui-accent); background: var(--ui-panel-solid); }
+.native-compact #dialogue-recall { display: none; }
+
+/* ---- composer */
+#composer { padding: 8px 8px 8px 20px; border-radius: 28px; background: var(--glass); backdrop-filter: blur(22px) saturate(1.2); transition: border-color 160ms ease, box-shadow 200ms ease, opacity 420ms ease; }
+#composer:focus-within { border-color: color-mix(in srgb, var(--ui-accent) 60%, transparent); box-shadow: var(--soft-shadow), 0 0 0 4px var(--ui-accent-soft); }
+#composer-input:focus-visible { outline: none; }
+#composer-send { width: 36px; height: 36px; background: linear-gradient(135deg, var(--ui-accent), color-mix(in srgb, var(--ui-accent) 70%, var(--ui-accent-2, var(--ui-accent)))); }
+#composer-send:disabled { background: var(--ui-sunken); }
+body.dialogue-rested:not(.native-compact) #composer:not(:hover, :focus-within):has(#composer-input:placeholder-shown) { opacity: .78; }
+
+/* ---- panels */
+.popover { padding: 18px; border-radius: var(--radius-panel); gap: 12px; }
+.popover-kicker, .sheet-kicker, .backlog-kicker { letter-spacing: .14em; }
+#plugin-sheet, #display-settings, #backlog, #reading { border-radius: 24px; border-color: var(--glass-line); }
+.segmented { border-radius: 13px; }
+.segmented button { transition: background 160ms ease, color 160ms ease; }
+.segmented button[aria-pressed="true"] { color: var(--ui-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 4px 10px -4px rgba(0, 0, 0, .18); }
+.menu-item { height: 44px; border-color: transparent; background: var(--ui-sunken); }
+.menu-item:hover { background: var(--ui-accent-soft); }
+#overview { border-radius: 22px; background: var(--glass); }
+.overview-row { border-radius: 12px; }
+#overview-title { font-size: 20px; letter-spacing: .02em; }
+.log-user .log-text { border-radius: 18px 18px 6px 18px; }
+
+/* ---- proposals and approvals */
+#task-proposal { pointer-events: auto; align-self: flex-end; width: min(480px, 100%); padding: 14px 16px; border-radius: 18px; background: var(--ui-panel-solid); border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent); }
+#task-proposal[hidden] { display: none; }
+#task-proposal { transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+@starting-style { #task-proposal:not([hidden]) { opacity: 0; transform: translateY(8px); } }
+.proposal-text { max-height: 8.5em; margin: 8px 0; padding: 10px 12px; overflow-y: auto; border-radius: 12px; background: var(--ui-sunken); font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#task-proposal .sessions-form-row { margin-top: 10px; justify-content: flex-end; }
+#task-proposal .sessions-form-row .pill { flex: none; padding: 0 18px; }
+#task-proposal select { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui-sunken); color: var(--ui-text); font: 13px var(--font-ui); }
+.native-compact #task-proposal { display: none; }
+.sessions-ask[data-kind="approval"] .sessions-prompt { max-height: 12em; overflow-y: auto; font-family: var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+@media (prefers-reduced-motion: reduce) {
+    #subtitle-container :is(#subtitle, #user-echo), #subtitle-container :is(#subtitle, #user-echo).is-rested, #task-proposal { transform: none; transition: opacity 120ms linear; }
+}
+
+/* ---- character model */
+.avatar-row { display: flex; gap: 6px; margin-top: 8px; }
+.avatar-row select { flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid var(--glass-line); border-radius: 10px; background: var(--ui-sunken); color: var(--ui-text); font: 12px var(--font-ui); }

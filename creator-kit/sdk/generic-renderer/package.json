@@ -1,0 +1,13 @@
+{
+  "name": "kei-generic-renderer",
+  "private": true,
+  "description": "The generic renderer of Kei Desktop: any glTF scene, any VRM character, VRMA motions (docs/sdk/RENDER.md).",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "three": "0.184.0",
+    "@pixiv/three-vrm": "3.5.4",
+    "@pixiv/three-vrm-animation": "3.5.4"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

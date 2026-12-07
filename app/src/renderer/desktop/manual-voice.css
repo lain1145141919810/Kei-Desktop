@@ -1,0 +1,16 @@
+#manual-voice-recording {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90%;
+    padding: 5px 10px;
+    z-index: 90;
+    background: var(--ui-panel, #fff);
+    color: var(--ui-text, #252631);
+    border: 1px solid var(--ui-line, #979ba5);
+    border-radius: 12px;
+    font-size: 12px;
+    pointer-events: none;
+}
+#manual-voice-recording[hidden] { display: none; }

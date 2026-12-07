@@ -1,0 +1,82 @@
+{
+  "kind": "kei-content",
+  "format": 2,
+  "id": "kei.studio-stage",
+  "version": "1.0.0",
+  "title": "試着室",
+  "author": "Kei",
+  "license": "CC0-1.0",
+  "scenes": [
+    {
+      "id": "kei.studio-stage/fitting-room",
+      "title": "試着室",
+      "file": "fitting-room.glb",
+      "home": "anchor.stand.center",
+      "camera": "camera.full"
+    }
+  ],
+  "description": "Kei Model のキャラクター確認用の部屋。立つ・座る・持つを、どのキャラクターでも確かめられます。",
+  "performances": [
+    {
+      "id": "kei.studio-stage/stand",
+      "title": "立つ",
+      "scene": "kei.studio-stage/fitting-room",
+      "anchor": {
+        "type": "stand",
+        "name": "anchor.stand.center"
+      },
+      "camera": "camera.full",
+      "motion": {
+        "loop": "kei.official-office/stand-idle"
+      }
+    },
+    {
+      "id": "kei.studio-stage/sit",
+      "title": "座る",
+      "scene": "kei.studio-stage/fitting-room",
+      "anchor": {
+        "type": "seat",
+        "name": "anchor.seat.stool"
+      },
+      "camera": "camera.seat",
+      "motion": {
+        "loop": "kei.official-office/sit-talk"
+      }
+    },
+    {
+      "id": "kei.studio-stage/hold",
+      "title": "持つ",
+      "scene": "kei.studio-stage/fitting-room",
+      "anchor": {
+        "type": "seat",
+        "name": "anchor.seat.stool"
+      },
+      "camera": "camera.seat",
+      "motion": {
+        "loop": "kei.official-office/sit-read"
+      },
+      "hold": [
+        {
+          "prop": "kei.official-office/book",
+          "hand": "left",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "id": "kei.official-office"
+    }
+  ],
+  "redistribute": true
+}

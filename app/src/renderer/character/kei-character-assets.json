@@ -1,0 +1,103 @@
+{
+  "vrm": {
+    "file": "kei-pmx-r16.vrm",
+    "sha256": "7ded7ac30ffd571ae8176ef244dcb67907aecad450afce3bccf68491f3be08cb"
+  },
+  "live2d": {
+    "name": "Kei_Model_Physics",
+    "version": 3,
+    "hitAreas": [],
+    "expressions": [
+      "Neutral",
+      "SmallSmile",
+      "Gentle",
+      "HappyClosed",
+      "Bashful",
+      "OpenMouth",
+      "Flustered",
+      "Shadowed",
+      "Shout",
+      "Crying",
+      "Serious",
+      "Thoughtful"
+    ],
+    "textureCount": 1,
+    "descriptorSha256": "5a83f0edaea287958ba21846802c63d110c8af8ad123c8c72cf430a87837f289",
+    "sha256": {
+      "core": "8741f739779b5d5210872bd3d7d99f0f1e56e6c87409e7d26d6bb4b80aa1ef47",
+      "moc": "92cab771bed3bdc3955ad52e011ab09997b045393410b3c272fe03f3212ea190",
+      "physics": "52b2cbc872d5b894802ead301a8d881f827b1398ae66945ef1fa235a765e467b",
+      "texture0": "05a681f645e5e044142b5a94565d191592e9da880d262a2e4f0c6be06fdb86b3",
+      "expression:Neutral": "428d0c294daa12f85004b4ee43cd41236fb01199200936edb3a08e1671e47b13",
+      "expression:Gentle": "284c04be9132ca2289d598c2f6c0baf48b85452dba0cdefa2de389e451149874",
+      "expression:SmallSmile": "12e69237160565dd6b0a109d0576fc33a07763c45ac5aa88bce4efee68befe61",
+      "expression:HappyClosed": "26390058f67b0fa792826541d1a23c92316eed774b8dc091f729e0358ab7db04",
+      "expression:Bashful": "c7db37a0d825cda9c2a43b6d1d2f6871c50d86df4cb5dc43f20961ef88102fdd",
+      "expression:OpenMouth": "13b5273046df536d87d0da608936366b0ddc1a1dc9f505681682360a8fcf23bd",
+      "expression:Shadowed": "ee1e6f34d460ed79448a4ce0ebe9c77adc721b435b5c07755fe46b193058540a",
+      "expression:Flustered": "056fa850397c1aeb983c9f080ff45d4811d199567520c0d99527cc7913aba5ec",
+      "expression:Crying": "a8520d8ad2a29b538ba647acf32f30e02050af01a1f59b4f4ddc94d0e61ffb8e",
+      "expression:Serious": "a5647a53f26168506f3b0eaac183e80fa802ca550d50f6d18d7206fade76ff1d",
+      "expression:Shout": "1127a5e63b17433c075121ef07e909aa6ac9532f13ec26105c8f6ced3051f0f3",
+      "expression:Thoughtful": "b6e366aab947367ce11dc3d7a48a4b93298dd30458105bed6bca967e5b7c0723"
+    }
+  },
+  "code": [
+    {
+      "file": "kei-character.js",
+      "bytes": 96865
+    },
+    {
+      "file": "character-code/kei-live2d-assets-XZOYGYT7.js",
+      "bytes": 163
+    },
+    {
+      "file": "character-code/live2d-WL7Z5ONK.js",
+      "bytes": 210878
+    },
+    {
+      "file": "character-code/chunk-X2ITWEZG.js",
+      "bytes": 7373
+    },
+    {
+      "file": "character-code/vrm-CDEIH2YB.js",
+      "bytes": 343071
+    },
+    {
+      "file": "character-code/chunk-73ZBWHD6.js",
+      "bytes": 610042
+    },
+    {
+      "file": "character-code/chunk-QZ3LRNFL.js",
+      "bytes": 920
+    },
+    {
+      "file": "light-model.js",
+      "bytes": 14765
+    },
+    {
+      "file": "room-light.js",
+      "bytes": 40912
+    },
+    {
+      "file": "room-shader.js",
+      "bytes": 27153
+    },
+    {
+      "file": "pipeline.js",
+      "bytes": 23806
+    },
+    {
+      "file": "pipeline-shaders.js",
+      "bytes": 11608
+    },
+    {
+      "file": "motion-life.js",
+      "bytes": 19380
+    },
+    {
+      "file": "accessories.js",
+      "bytes": 13249
+    }
+  ]
+}

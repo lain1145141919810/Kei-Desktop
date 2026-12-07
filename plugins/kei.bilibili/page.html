@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Bilibili</title>
+<style>
+  .omni { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-sunken); }
+  .omni input { flex: 1 1 220px; }
+  .omni select { flex: 0 0 105px; }
+  .status-line { min-height: 1.5em; margin: 0 0 10px; font-size: 12px; color: var(--ui-sub); }
+  .status-line.bad { color: var(--ui-bad); }
+  .status-line.ok { color: var(--ui-ok); }
+  .card { padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--ui-sunken); }
+  .video-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .video-title { font-size: 16px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: 12px; color: var(--ui-sub); font-variant-numeric: tabular-nums; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent); font-size: 11px; font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tag { padding: 2px 8px; border: 1px solid var(--ui-line); border-radius: 999px; font-size: 11px; color: var(--ui-sub); background: var(--ui-panel-solid); cursor: pointer; }
+  .tag:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+  .companion-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
+  .companion-bar label { flex: none; margin: 0; font-weight: 600; font-size: 12px; }
+  .companion-bar button { height: 30px; padding: 0 12px; margin: 0; font-size: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+  .tab { height: 30px; padding: 0 12px; margin: 0; border-radius: 999px; font-size: 12px; }
+  .tab[aria-selected="true"] { border-color: var(--ui-accent); background: var(--ui-accent); color: var(--ui-on-accent); }
+  .pane { margin-top: 6px; }
+  .pane[hidden] { display: none; }
+  .text-box { padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-panel-solid); font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+  .comment-item { padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-panel-solid); }
+  .comment-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ui-sub); margin-bottom: 4px; }
+  .comment-head strong { color: var(--ui-text); }
+  .comment-body { font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sub-list { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--ui-line); font-size: 12px; color: var(--ui-sub); display: flex; flex-direction: column; gap: 4px; }
+  .dm-wrap { display: flex; flex-wrap: wrap; gap: 6px; max-height: 240px; overflow: auto; padding: 8px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-panel-solid); }
+  .dm-chip { padding: 3px 9px; border-radius: 999px; background: var(--ui-sunken); font-size: 12px; line-height: 1.4; }
+  .dm-chip small { margin-right: 4px; color: var(--ui-accent); font-variant-numeric: tabular-nums; }
+  .vid-list { display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 8px 0 0; list-style: none; }
+  .vid-list li { padding: 0; border: 0; background: none; }
+  .vid-btn { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; height: auto; padding: 10px 12px; margin: 0; border-radius: 12px; text-align: left; font-weight: 400; line-height: 1.45; }
+  .vid-btn strong { font-size: 13px; color: var(--ui-text); overflow-wrap: anywhere; }
+  .vid-btn small { font-size: 11px; color: var(--ui-sub); }
+  .buzz-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .row select, .row button { margin: 0; }
+  .qr-box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+  .qr-box img { width: 180px; height: 180px; background: #fff; padding: 6px; border-radius: 10px; }
+  .muted { font-size: 12px; color: var(--ui-sub); }
+</style>
+<body>
+<h1>Bilibili</h1>
+
+<form id="omni-form" class="omni">
+  <input id="omni-input" type="search" maxlength="1200" required placeholder="Bilibili リンク（bilibili.com / b23.tv / BV / UP主URL）または検索語">
+  <select id="search-order" aria-label="検索並び替え">
+    <option value="totalrank">総合順</option>
+    <option value="click">再生数順</option>
+    <option value="pubdate">新着順</option>
+    <option value="dm">弾幕順</option>
+  </select>
+  <button type="submit" id="omni-go">開く / 検索</button>
+</form>
+
+<p id="status" class="status-line" role="status"></p>
+
+<section id="active-card" class="card" hidden>
+  <div class="video-head">
+    <div>
+      <div class="video-title" id="v-title"></div>
+      <div class="meta-row" id="v-meta"></div>
+    </div>
+    <span class="badge" id="v-bvid"></span>
+  </div>
+  <div class="tags" id="v-tags"></div>
+
+  <div class="companion-bar">
+    <label><input type="checkbox" id="pref-tell"> ケイに動画の内容を共有</label>
+    <label><input type="checkbox" id="pref-remark"> 開いたらケイがひとこと言う</label>
+    <button type="button" id="btn-remark">ケイに感想を聞く</button>
+    <button type="button" id="btn-reload">字幕・コメント再読込</button>
+    <button type="button" id="btn-clear">共有を解除</button>
+  </div>
+
+  <div class="tabs" role="tablist" id="detail-tabs">
+    <button type="button" class="tab" data-dtab="overview" aria-selected="true">概要・字幕</button>
+    <button type="button" class="tab" data-dtab="comments" aria-selected="false">人気コメント</button>
+    <button type="button" class="tab" data-dtab="danmaku" aria-selected="false">弾幕</button>
+    <button type="button" class="tab" data-dtab="post" aria-selected="false">投稿（確認付き）</button>
+  </div>
+
+  <div class="pane" data-dpane="overview">
+    <div class="muted" id="v-desc-label">概要</div>
+    <div class="text-box" id="v-desc"></div>
+    <div class="muted" style="margin-top:10px" id="v-sub-label">AI 字幕</div>
+    <div class="text-box" id="v-sub">読み込み中…</div>
+  </div>
+
+  <div class="pane" data-dpane="comments" hidden>
+    <div class="muted" id="v-comments-note">読み込み中…</div>
+    <ul id="v-comments"></ul>
+  </div>
+
+  <div class="pane" data-dpane="danmaku" hidden>
+    <div class="muted" id="v-dm-note">読み込み中…</div>
+    <div class="dm-wrap" id="v-dm"></div>
+  </div>
+
+  <div class="pane" data-dpane="post" hidden>
+    <form id="comment-form">
+      <label>この動画へコメント投稿（確認ダイアログが表示されます）
+        <textarea id="comment-text" maxlength="800" required placeholder="コメント内容を入力…"></textarea>
+      </label>
+      <button type="submit">確認してコメント投稿</button>
+    </form>
+    <form id="dynamic-form">
+      <label>Bilibili ダイナミック投稿（確認ダイアログが表示されます）
+        <textarea id="dynamic-text" maxlength="1300" required placeholder="ダイナミック本文を入力…"></textarea>
+      </label>
+      <button type="submit">確認してダイナミック投稿</button>
+    </form>
+  </div>
+</section>
+
+<div class="tabs" role="tablist" id="browse-tabs">
+  <button type="button" class="tab" data-btab="results" aria-selected="true">検索 / UP主</button>
+  <button type="button" class="tab" data-btab="hot" aria-selected="false">人気動画</button>
+  <button type="button" class="tab" data-btab="rank" aria-selected="false">ランキング</button>
+  <button type="button" class="tab" data-btab="buzz" aria-selected="false">急上昇ワード</button>
+  <button type="button" class="tab" data-btab="history" aria-selected="false">履歴</button>
+  <button type="button" class="tab" data-btab="account" aria-selected="false">アカウント</button>
+</div>
+
+<section class="pane" data-bpane="results">
+  <div id="user-card" class="card" hidden>
+    <div class="video-title" id="u-name"></div>
+    <div class="meta-row" id="u-meta"></div>
+    <p class="muted" id="u-sign" style="margin-top:6px"></p>
+  </div>
+  <div class="muted" id="results-note">上の入力欄に Bilibili の動画リンク（bilibili.com / b23.tv / BV ID / UP主URL）または検索語を入れてください。</div>
+  <ul class="vid-list" id="results-list"></ul>
+</section>
+
+<section class="pane" data-bpane="hot" hidden>
+  <div class="row"><button type="button" id="btn-hot-refresh">人気動画を更新</button><span class="muted" id="hot-note"></span></div>
+  <ul class="vid-list" id="hot-list"></ul>
+</section>
+
+<section class="pane" data-bpane="rank" hidden>
+  <div class="row">
+    <select id="rank-cat" aria-label="カテゴリ">
+      <option value="all">全站</option>
+      <option value="douga">動画</option>
+      <option value="music">音楽</option>
+      <option value="game">ゲーム</option>
+      <option value="knowledge">知識</option>
+      <option value="technology">テクノロジー</option>
+      <option value="life">生活</option>
+      <option value="food">グルメ</option>
+      <option value="ent">エンタメ</option>
+      <option value="cinephile">映画・映像</option>
+    </select>
+    <button type="button" id="btn-rank-refresh">ランキング取得</button>
+    <span class="muted" id="rank-note"></span>
+  </div>
+  <ul class="vid-list" id="rank-list"></ul>
+</section>
+
+<section class="pane" data-bpane="buzz" hidden>
+  <div class="row"><button type="button" id="btn-buzz-refresh">急上昇ワード更新</button><span class="muted" id="buzz-note"></span></div>
+  <div class="buzz-wrap" id="buzz-list"></div>
+</section>
+
+<section class="pane" data-bpane="history" hidden>
+  <div class="muted" id="history-note">最近開いた動画はありません。</div>
+  <ul class="vid-list" id="history-list"></ul>
+</section>
+
+<section class="pane" data-bpane="account" hidden>
+  <div class="card">
+    <div class="row">
+      <button type="button" id="btn-acc-check">ログイン状態を確認</button>
+      <button type="button" id="btn-qr-login">QR ログイン</button>
+      <button type="button" id="btn-qr-check" hidden>スキャン状態を確認</button>
+    </div>
+    <div class="muted" id="acc-status">未確認</div>
+    <div class="qr-box" id="qr-box"></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let serial = 0;
+const pending = new Map();
+
+function send(type, payload) {
+    return new Promise((resolve, reject) => {
+        const id = "b" + ++serial;
+        pending.set(id, { resolve, reject });
+        parent.postMessage({ type, id, ...payload }, "*");
+    });
+}
+const call = (action, args = {}) => send("kei:call", { action, arguments: args });
+const newReqId = prefix => `${prefix}-${Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(16)).join("")}`;
+
+addEventListener("message", ({ source, data }) => {
+    if (source !== parent || !data) return;
+    if (data.type === "kei:result" && pending.has(data.id)) {
+        const job = pending.get(data.id);
+        pending.delete(data.id);
+        const err = data.ok ? data.result?.error : data.error;
+        if (err) job.reject(new Error(err.message || err.code || "エラーが発生しました"));
+        else job.resolve(data.result);
+    } else if (data.type === "kei:event" && data.topic === "bilibili.changed") {
+        void loadState();
+    }
+});
+
+let currentState = null;
+let loadedHot = false;
+let loadedRank = false;
+let loadedBuzz = false;
+
+function setStatus(text, tone = "") {
+    const el = $("status");
+    el.textContent = text || "";
+    el.className = "status-line" + (tone ? " " + tone : "");
+}
+
+function fmtNum(n) {
+    const num = Number(n) || 0;
+    if (num >= 10000) return `${(num / 10000).toFixed(1)}万`;
+    return String(num);
+}
+
+function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+}
+
+function switchTab(groupAttr, paneAttr, value) {
+    for (const btn of document.querySelectorAll(`[${groupAttr}]`)) {
+        btn.setAttribute("aria-selected", String(btn.getAttribute(groupAttr) === value));
+    }
+    for (const pane of document.querySelectorAll(`[${paneAttr}]`)) {
+        pane.hidden = pane.getAttribute(paneAttr) !== value;
+    }
+}
+
+$("detail-tabs").addEventListener("click", e => {
+    const btn = e.target.closest("[data-dtab]");
+    if (btn) switchTab("data-dtab", "data-dpane", btn.dataset.dtab);
+});
+
+$("browse-tabs").addEventListener("click", e => {
+    const btn = e.target.closest("[data-btab]");
+    if (!btn) return;
+    const tab = btn.dataset.btab;
+    switchTab("data-btab", "data-bpane", tab);
+    if (tab === "hot" && !loadedHot) void loadFeed("hot");
+    if (tab === "rank" && !loadedRank) void loadFeed("rank");
+    if (tab === "buzz" && !loadedBuzz) void loadFeed("buzz");
+});
+
+function renderVideoList(ul, videos, emptyNoteEl, emptyText) {
+    ul.replaceChildren();
+    if (!Array.isArray(videos) || !videos.length) {
+        if (emptyNoteEl) emptyNoteEl.textContent = emptyText;
+        return;
+    }
+    if (emptyNoteEl) emptyNoteEl.textContent = `${videos.length} 件（クリックして開いてケイと共有）`;
+    for (const v of videos) {
+        if (!v || !v.bvid) continue;
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vid-btn";
+        const strong = document.createElement("strong");
+        strong.textContent = v.title || v.bvid;
+        const small = document.createElement("small");
+        const bits = [];
+        if (v.author) bits.push(v.author);
+        if (v.bvid) bits.push(v.bvid);
+        if (v.play !== undefined) bits.push(`再生 ${fmtNum(v.play)}`);
+        else if (v.views !== undefined) bits.push(`再生 ${fmtNum(v.views)}`);
+        if (v.like !== undefined) bits.push(`いいね ${fmtNum(v.like)}`);
+        if (v.duration) bits.push(typeof v.duration === "number" ? fmtTime(v.duration) : String(v.duration));
+        if (v.tname) bits.push(v.tname);
+        small.textContent = bits.join(" · ");
+        btn.append(strong, small);
+        btn.onclick = () => {
+            $("omni-input").value = v.bvid;
+            void openLinkOrSearch(v.bvid);
+        };
+        li.append(btn);
+        ul.append(li);
+    }
+}
+
+function renderActive(state) {
+    currentState = state;
+    const v = state?.active;
+    $("pref-tell").checked = Boolean(state?.prefs?.tell_kei);
+    $("pref-remark").checked = Boolean(state?.prefs?.auto_remark);
+    renderVideoList($("history-list"), state?.history || [], $("history-note"), "最近開いた動画はありません。");
+    if (!v) {
+        $("active-card").hidden = true;
+        return;
+    }
+    $("active-card").hidden = false;
+    $("v-title").textContent = v.title || v.bvid;
+    $("v-bvid").textContent = v.bvid || "";
+    const st = v.stat || {};
+    const meta = [
+        v.author ? `UP主：${v.author}` : "",
+        v.duration ? `長さ：${fmtTime(v.duration)}` : "",
+        v.pages > 1 ? `${v.pages}P` : "",
+        `再生 ${fmtNum(st.view)}`,
+        `いいね ${fmtNum(st.like)}`,
+        `コイン ${fmtNum(st.coin)}`,
+        `お気に入り ${fmtNum(st.favorite)}`,
+        `コメント ${fmtNum(st.reply)}`,
+        `弾幕 ${fmtNum(st.danmaku)}`,
+    ].filter(Boolean);
+    $("v-meta").textContent = meta.join(" · ");
+
+    const tagBox = $("v-tags");
+    tagBox.replaceChildren();
+    for (const tag of (v.tags || [])) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tag";
+        b.textContent = "#" + tag;
+        b.onclick = () => { $("omni-input").value = tag; void doSearch(tag); };
+        tagBox.append(b);
+    }
+
+    $("v-desc").textContent = v.description && v.description !== "-" ? v.description : "（概要なし）";
+
+    if (v.subtitle_status === "loading") {
+        $("v-sub-label").textContent = "AI 字幕（取得中…）";
+        $("v-sub").textContent = "字幕を取得しています…";
+    } else if (v.subtitle) {
+        $("v-sub-label").textContent = `AI 字幕（${v.subtitle_lang || "取得済み"} · ${v.subtitle_segments || 0} 行）`;
+        $("v-sub").textContent = v.subtitle;
+    } else if (v.subtitle_status === "account_required") {
+        $("v-sub-label").textContent = "AI 字幕";
+        $("v-sub").textContent = "字幕の取得には Bilibili ログインが必要です（「アカウント」タブから確認してください）。";
+    } else {
+        $("v-sub-label").textContent = "AI 字幕";
+        $("v-sub").textContent = "この動画には利用可能な字幕がありません。";
+    }
+
+    const cList = $("v-comments");
+    cList.replaceChildren();
+    if (v.comments_status === "loading") {
+        $("v-comments-note").textContent = "人気コメントを取得しています…";
+    } else if (Array.isArray(v.comments) && v.comments.length) {
+        $("v-comments-note").textContent = `人気コメント ${v.comments.length} 件`;
+        for (const c of v.comments) {
+            const li = document.createElement("li");
+            li.className = "comment-item";
+            const head = document.createElement("div");
+            head.className = "comment-head";
+            const user = document.createElement("strong");
+            user.textContent = c.user || "ユーザー";
+            const stats = document.createElement("span");
+            stats.textContent = `♥ ${fmtNum(c.like)}${c.reply_count ? ` · 返信 ${c.reply_count}` : ""}`;
+            head.append(user, stats);
+            const body = document.createElement("div");
+            body.className = "comment-body";
+            body.textContent = c.content || "";
+            li.append(head, body);
+            if (Array.isArray(c.top_replies) && c.top_replies.length) {
+                const sub = document.createElement("div");
+                sub.className = "sub-list";
+                for (const s of c.top_replies) {
+                    const p = document.createElement("div");
+                    p.textContent = `${s.user || ""}：${s.content || ""}`;
+                    sub.append(p);
+                }
+                li.append(sub);
+            }
+            cList.append(li);
+        }
+    } else {
+        $("v-comments-note").textContent = "コメントを取得できませんでした。";
+    }
+
+    const dmBox = $("v-dm");
+    dmBox.replaceChildren();
+    if (v.danmakus_status === "loading") {
+        $("v-dm-note").textContent = "弾幕を取得しています…";
+    } else if (Array.isArray(v.danmakus) && v.danmakus.length) {
+        $("v-dm-note").textContent = `弾幕 ${v.danmakus.length} 件`;
+        for (const d of v.danmakus) {
+            const span = document.createElement("span");
+            span.className = "dm-chip";
+            const t = document.createElement("small");
+            t.textContent = fmtTime(d.time);
+            span.append(t, document.createTextNode(d.text));
+            dmBox.append(span);
+        }
+    } else {
+        $("v-dm-note").textContent = "弾幕がありません。";
+    }
+}
+
+async function loadExtras(bvid) {
+    for (const part of ["subtitle", "comments", "danmaku"]) {
+        try {
+            await call("detail.extra", { bvid, part, requestId: newReqId(part) });
+            await loadState();
+        } catch {
+            // Keep other parts loading even if one fails.
+        }
+    }
+}
+
+async function doSearch(keyword) {
+    setStatus(`「${keyword}」を検索しています…`);
+    switchTab("data-btab", "data-bpane", "results");
+    $("user-card").hidden = true;
+    try {
+        const res = await call("search", { keyword, order: $("search-order").value, count: 15, requestId: newReqId("search") });
+        renderVideoList($("results-list"), res.videos || [], $("results-note"), "該当する動画が見つかりませんでした。");
+        setStatus(`検索完了：${(res.videos || []).length} 件`, "ok");
+    } catch (err) {
+        setStatus(err.message, "bad");
+    }
+}
+
+async function openLinkOrSearch(raw) {
+    const input = String(raw || "").trim();
+    if (!input) return;
+    $("omni-go").disabled = true;
+    setStatus("Bilibili から情報を取得しています…");
+    try {
+        const res = await call("inspect", { input, requestId: newReqId("inspect") });
+        if (res.kind === "video") {
+            renderActive(res.state);
+            setStatus(`動画「${res.active.title}」を読み込みました（字幕・コメント・弾幕を取得中…）`, "ok");
+            void loadExtras(res.active.bvid).then(() => {
+                if (currentState?.active?.bvid === res.active.bvid) {
+                    setStatus(`動画「${res.active.title}」の字幕・コメント・弾幕をケイと共有しました。`, "ok");
+                }
+            });
+        } else if (res.kind === "user") {
+            switchTab("data-btab", "data-bpane", "results");
+            const info = res.info || {};
+            $("user-card").hidden = false;
+            $("u-name").textContent = info.name ? `${info.name}（UID: ${res.uid}）` : `UID: ${res.uid}`;
+            $("u-meta").textContent = `Lv.${info.level ?? "-"} · フォロワー ${fmtNum(info.fans)} · フォロー ${fmtNum(info.following)} · いいね ${fmtNum(info.likes)}`;
+            $("u-sign").textContent = info.sign || "";
+            renderVideoList($("results-list"), res.videos || [], $("results-note"), "投稿動画が見つかりませんでした。");
+            setStatus(`UP主「${info.name || res.uid}」の投稿を読み込みました。`, "ok");
+        } else {
+            switchTab("data-btab", "data-bpane", "results");
+            $("user-card").hidden = true;
+            renderVideoList($("results-list"), res.videos || [], $("results-note"), "該当する動画が見つかりませんでした。");
+            setStatus(`検索完了：${(res.videos || []).length} 件`, "ok");
+        }
+    } catch (err) {
+        setStatus(err.message, "bad");
+    } finally {
+        $("omni-go").disabled = false;
+    }
+}
+
+async function loadFeed(kind) {
+    const noteEl = $(kind === "hot" ? "hot-note" : kind === "rank" ? "rank-note" : "buzz-note");
+    noteEl.textContent = "読み込み中…";
+    try {
+        const args = { kind, requestId: newReqId(kind) };
+        if (kind === "rank") args.category = $("rank-cat").value;
+        const res = await call("feed", args);
+        if (kind === "hot") {
+            loadedHot = true;
+            renderVideoList($("hot-list"), res.videos || [], noteEl, "人気動画を取得できませんでした。");
+        } else if (kind === "rank") {
+            loadedRank = true;
+            renderVideoList($("rank-list"), res.videos || [], noteEl, "ランキングを取得できませんでした。");
+        } else if (kind === "buzz") {
+            loadedBuzz = true;
+            const list = res.data?.buzzwords || res.data?.list || res.data?.trending?.list || res.data?.keywords || (Array.isArray(res.data) ? res.data : []);
+            const box = $("buzz-list");
+            box.replaceChildren();
+            let count = 0;
+            for (const item of list) {
+                const word = typeof item === "string" ? item : (item?.show_name || item?.keyword || item?.name || "");
+                if (!word) continue;
+                count++;
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "tag";
+                b.textContent = word;
+                b.onclick = () => { $("omni-input").value = word; void doSearch(word); };
+                box.append(b);
+            }
+            noteEl.textContent = count ? `${count} 件（クリックで検索）` : "急上昇ワードを取得できませんでした。";
+        }
+    } catch (err) {
+        noteEl.textContent = err.message;
+    }
+}
+
+async function loadState() {
+    try {
+        const s = await call("state");
+        renderActive(s);
+    } catch {
+        // Ignore transient errors.
+    }
+}
+
+$("omni-form").addEventListener("submit", e => {
+    e.preventDefault();
+    void openLinkOrSearch($("omni-input").value);
+});
+
+$("pref-tell").addEventListener("change", () => {
+    void call("settings", { tell_kei: $("pref-tell").checked }).then(renderActive).catch(err => setStatus(err.message, "bad"));
+});
+
+$("pref-remark").addEventListener("change", () => {
+    void call("settings", { auto_remark: $("pref-remark").checked }).then(renderActive).catch(err => setStatus(err.message, "bad"));
+});
+
+$("btn-remark").addEventListener("click", async () => {
+    try {
+        await call("remark.ask", {});
+        setStatus("ケイに今の動画の感想をリクエストしました。", "ok");
+    } catch (err) {
+        setStatus(err.message, "bad");
+    }
+});
+
+$("btn-reload").addEventListener("click", () => {
+    const bvid = currentState?.active?.bvid;
+    if (bvid) {
+        setStatus("字幕・コメント・弾幕を再取得しています…");
+        void loadExtras(bvid).then(() => setStatus("再取得が完了しました。", "ok"));
+    }
+});
+
+$("btn-clear").addEventListener("click", async () => {
+    try {
+        const s = await call("clear", {});
+        renderActive(s);
+        setStatus("動画の共有を解除しました。");
+    } catch (err) {
+        setStatus(err.message, "bad");
+    }
+});
+
+$("btn-hot-refresh").addEventListener("click", () => void loadFeed("hot"));
+$("btn-rank-refresh").addEventListener("click", () => void loadFeed("rank"));
+$("rank-cat").addEventListener("change", () => void loadFeed("rank"));
+$("btn-buzz-refresh").addEventListener("click", () => void loadFeed("buzz"));
+
+async function submitWrite(operation, payload, resetEl) {
+    setStatus("確認ダイアログを開いています…");
+    try {
+        const draft = await call("prepare", { operation, ...payload, requestId: newReqId(operation) });
+        const approval = await send("kei:mcp-confirm", {
+            serverId: draft.serverId,
+            toolName: draft.toolName,
+            arguments: draft.arguments,
+        });
+        const res = await call("interact", {
+            operation,
+            ...payload,
+            requestId: draft.requestId,
+            confirmation: approval.confirmation,
+        });
+        if (res.status === "account_required") {
+            setStatus("Bilibili のログインが必要です。", "bad");
+        } else if (res.result?.success === false) {
+            setStatus(res.result.error || "投稿に失敗しました。", "bad");
+        } else {
+            resetEl.value = "";
+            setStatus(res.message || "投稿が完了しました。", "ok");
+        }
+    } catch (err) {
+        setStatus(err.message, "bad");
+    }
+}
+
+$("comment-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const bvid = currentState?.active?.bvid;
+    if (!bvid) { setStatus("先に動画を開いてください。", "bad"); return; }
+    void submitWrite("comment", { bvid, text: $("comment-text").value }, $("comment-text"));
+});
+
+$("dynamic-form").addEventListener("submit", e => {
+    e.preventDefault();
+    void submitWrite("dynamic", { text: $("dynamic-text").value }, $("dynamic-text"));
+});
+
+$("btn-acc-check").addEventListener("click", async () => {
+    $("acc-status").textContent = "確認中…";
+    try {
+        const res = await call("account", { requestId: newReqId("acc") });
+        $("acc-status").textContent = res.loggedIn
+            ? `ログイン中：${res.username}（UID: ${res.uid}）`
+            : `未ログイン / 期限切れ：${res.message || "QR ログインを実行してください"}`;
+    } catch (err) {
+        $("acc-status").textContent = err.message;
+    }
+});
+
+$("btn-qr-login").addEventListener("click", async () => {
+    $("acc-status").textContent = "QR コードを生成しています…";
+    $("qr-box").replaceChildren();
+    try {
+        const res = await call("login", { requestId: newReqId("qr") });
+        $("acc-status").textContent = res.message || res.status;
+        if (res.qrcodeImage) {
+            const img = document.createElement("img");
+            img.alt = "Bilibili ログイン QR コード";
+            img.src = res.qrcodeImage;
+            $("qr-box").append(img);
+            $("btn-qr-check").hidden = false;
+        }
+    } catch (err) {
+        $("acc-status").textContent = err.message;
+    }
+});
+
+$("btn-qr-check").addEventListener("click", async () => {
+    $("acc-status").textContent = "スキャン状態を確認中…";
+    try {
+        const res = await call("login.check", { requestId: newReqId("qrc") });
+        $("acc-status").textContent = res.message || res.status;
+        if (res.status === "done" || res.status === "already_logged_in") {
+            $("qr-box").replaceChildren();
+            $("btn-qr-check").hidden = true;
+        }
+    } catch (err) {
+        $("acc-status").textContent = err.message;
+    }
+});
+
+void loadState();
+</script>
+</body>
+</html>

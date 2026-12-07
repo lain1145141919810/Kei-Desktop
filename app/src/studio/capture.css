@@ -1,0 +1,3 @@
+/* The unseen drawing window: the stage fills it exactly (its size is the picture's size). */
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+canvas#kei-generic-stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }

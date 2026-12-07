@@ -1,0 +1,6 @@
+{
+  "kind": "kei-content", "format": 2,
+  "id": "author.robo-classic", "version": "1.0.0", "title": "クラシックロボ（VRM 0.x）", "author": "見本の作者C（キャラクター）", "license": "CC0-1.0",
+  "description": "VRM 0.x で書き出したロボ。表情は昔の名前（joy・blink）。固定モーションと表情は使え、その場の身振りは VRM 1.0 から。",
+  "characters": [ { "id": "author.robo-classic/robo", "title": "クラシックロボ", "file": "robo-classic.vrm" } ]
+}

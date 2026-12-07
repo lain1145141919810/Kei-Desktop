@@ -1,0 +1,17 @@
+{
+  "server_id": {
+    "type": "string",
+    "default": "bilibili",
+    "description": "Kei MCP サービス ID"
+  },
+  "default_tell_kei": {
+    "type": "bool",
+    "default": true,
+    "description": "開いた動画の内容をケイ（会話モデル）に共有する"
+  },
+  "default_auto_remark": {
+    "type": "bool",
+    "default": true,
+    "description": "新しい動画を開いたとき、ケイがひとこと感想を言う"
+  }
+}

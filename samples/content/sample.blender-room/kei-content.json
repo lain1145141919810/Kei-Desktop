@@ -1,0 +1,142 @@
+{
+  "kind": "kei-content",
+  "format": 1,
+  "id": "sample.blender-room",
+  "version": "1.1.0",
+  "title": "Blenderの部屋（見本）",
+  "author": "Kei SDK sample",
+  "license": "CC0-1.0",
+  "description": "Blender と VRM Add-on だけで作った見本です。キャラクター・モーション・部屋はすべて sdk/samples/make_blender_room.py で作られています。 モーション jumping-jacks は普通のビデオから MediaPipe と Blender で作りました（sdk/samples/mocap）。元の映像：Wikimedia Commons「Performing jumping jacks near the ocean」（CC BY 3.0）。",
+  "characters": [
+    {
+      "id": "sample.blender-room/robo",
+      "title": "Blenderのロボ",
+      "file": "robo.vrm"
+    }
+  ],
+  "motions": [
+    {
+      "id": "sample.blender-room/idle",
+      "title": "立って待つ",
+      "file": "motions/idle.vrma"
+    },
+    {
+      "id": "sample.blender-room/type",
+      "title": "タイピング",
+      "file": "motions/type.vrma"
+    },
+    {
+      "id": "sample.blender-room/stretch",
+      "title": "伸び",
+      "file": "motions/stretch.vrma",
+      "loop": false
+    },
+    {
+      "id": "sample.blender-room/wave-start",
+      "title": "手を上げる",
+      "file": "motions/wave-start.vrma",
+      "loop": false
+    },
+    {
+      "id": "sample.blender-room/wave",
+      "title": "手を振る",
+      "file": "motions/wave.vrma"
+    },
+    {
+      "id": "sample.blender-room/ask",
+      "title": "首をかしげる",
+      "file": "motions/ask.vrma"
+    },
+    {
+      "id": "sample.blender-room/jumping-jacks",
+      "title": "ジャンピングジャック（ビデオから収録）",
+      "file": "motions/jumping-jacks.vrma"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sample.blender-room/room",
+      "title": "Blenderの部屋",
+      "file": "room.glb",
+      "character": "sample.blender-room/robo",
+      "home": "spot.home",
+      "camera": "camera.main",
+      "idle": "sample.blender-room/idle",
+      "look": "universal.standard"
+    }
+  ],
+  "performances": [
+    {
+      "id": "sample.blender-room/typing",
+      "title": "机でタイピング",
+      "scene": "sample.blender-room/room",
+      "spot": "spot.desk",
+      "camera": "camera.desk",
+      "motion": {
+        "loop": "sample.blender-room/type",
+        "end": "sample.blender-room/stretch"
+      }
+    },
+    {
+      "id": "sample.blender-room/asking",
+      "title": "振り向いて首をかしげる",
+      "scene": "sample.blender-room/room",
+      "spot": "spot.home",
+      "camera": "camera.main",
+      "motion": "sample.blender-room/ask"
+    },
+    {
+      "id": "sample.blender-room/wave",
+      "title": "手を振る",
+      "scene": "sample.blender-room/room",
+      "spot": "spot.home",
+      "camera": "camera.main",
+      "motion": {
+        "start": "sample.blender-room/wave-start",
+        "loop": "sample.blender-room/wave"
+      }
+    },
+    {
+      "id": "sample.blender-room/window",
+      "title": "窓の外を眺める",
+      "scene": "sample.blender-room/room",
+      "spot": "spot.window",
+      "camera": "camera.window",
+      "motion": "sample.blender-room/idle"
+    },
+    {
+      "id": "sample.blender-room/exercise",
+      "title": "体操する（ビデオから収録した動き）",
+      "scene": "sample.blender-room/room",
+      "spot": "spot.home",
+      "camera": "camera.main",
+      "motion": "sample.blender-room/jumping-jacks"
+    }
+  ],
+  "looks": [
+    {
+      "id": "sample.blender-room/ink",
+      "title": "インク（自作シェーダー）",
+      "base": "toon",
+      "outline": 1.2,
+      "background": "#efe8da",
+      "post": "ink.glsl",
+      "uniforms": {
+        "paper": [
+          0.96,
+          0.93,
+          0.86
+        ],
+        "amount": 0.85
+      }
+    }
+  ],
+  "bindings": {
+    "rules": {
+      "agent.running": "sample.blender-room/typing",
+      "agent.waiting": "sample.blender-room/asking",
+      "agent.succeeded": "sample.blender-room/wave",
+      "focus.break": "sample.blender-room/exercise"
+    }
+  }
+}

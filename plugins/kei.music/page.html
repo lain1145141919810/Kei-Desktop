@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ミュージック</title>
+<style>
+    .now { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-sunken); }
+    .title { font-size: 17px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+    .artist { min-height: 1.7em; color: var(--ui-sub); font-size: 12px; overflow-wrap: anywhere; }
+    .line, .keys, .tools { display: flex; align-items: center; gap: 10px; }
+    .line { font-size: 11px; color: var(--ui-sub); font-variant-numeric: tabular-nums; }
+    .line input { flex: 1; min-width: 0; }
+    .keys { justify-content: center; }
+    .keys button { margin: 0; width: 44px; height: 44px; padding: 0; border-radius: 22px; font-size: 16px; }
+    .keys #play { width: 56px; height: 56px; border-radius: 28px; border-color: var(--ui-accent); background: var(--ui-accent); color: var(--ui-on-accent); font-size: 20px; }
+    .keys button[aria-pressed="true"] { border-color: var(--ui-accent); color: var(--ui-accent); background: var(--ui-accent-soft); }
+    .tools { flex-wrap: wrap; margin-top: 12px; }
+    .tools button, form button { margin: 0; }
+    .tools input { flex: 1 1 160px; }
+    #list { margin-top: 10px; gap: 2px; }
+    #list li { padding: 0; border: 0; background: none; }
+    #list button { display: flex; width: 100%; height: auto; margin: 0; padding: 8px 12px; gap: 10px; align-items: baseline; border: 0; border-radius: 10px; background: none; text-align: left; font-weight: 400; line-height: 1.5; }
+    #list button:hover { background: var(--ui-sunken); }
+    #list [aria-current="true"] button { background: var(--ui-accent-soft); color: var(--ui-accent); font-weight: 700; }
+    #list span { min-width: 0; overflow-wrap: anywhere; }
+    #list small { margin-left: auto; flex: none; max-width: 45%; text-align: right; overflow-wrap: anywhere; }
+    #list .bad { opacity: .5; text-decoration: line-through; }
+    details { margin-top: 14px; }
+    summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ui-sub); }
+    #note { min-height: 1.7em; margin: 8px 0 0; font-size: 12px; color: var(--ui-sub); }
+    #more { width: 100%; margin-top: 6px; }
+</style>
+<body>
+<h1>ミュージック</h1>
+<section class="now" aria-label="再生中">
+    <div><div class="title" id="title">曲が選ばれていません</div><div class="artist" id="artist"></div></div>
+    <div class="line"><span id="at">0:00</span><input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="再生位置" disabled><span id="length">0:00</span></div>
+    <div class="keys">
+        <button id="shuffle" type="button" aria-label="ケイにおまかせ（ランダム）" title="ケイにおまかせ（ランダム）">⤨&#xFE0E;</button>
+        <button id="previous" type="button" aria-label="前の曲" title="前の曲">⏮&#xFE0E;</button>
+        <button id="play" type="button" aria-label="再生" title="再生">▶&#xFE0E;</button>
+        <button id="next" type="button" aria-label="次の曲" title="次の曲">⏭&#xFE0E;</button>
+        <button id="repeat" type="button" aria-label="くり返し" title="くり返し">⟳</button>
+    </div>
+    <div class="line"><span>音量</span><input id="volume" type="range" min="0" max="1" step="0.02" aria-label="音量"><span id="percent"></span></div>
+</section>
+<p id="note" role="status"></p>
+<div class="tools"><input id="query" type="search" placeholder="曲名・アーティスト・フォルダで探す" aria-label="曲を探す" maxlength="100"></div>
+<ul id="list"></ul>
+<button id="more" type="button" hidden>もっと見る</button>
+<details id="setup"><summary>フォルダと設定</summary>
+    <form id="folder-form">
+        <label>音楽フォルダ（絶対パス）<input id="folder" type="text" spellcheck="false" maxlength="1024" placeholder="C:\Users\...\Music"></label>
+        <button type="submit">このフォルダを使う</button>
+        <button id="pick" type="button">選ぶ…</button>
+        <button id="rescan" type="button">読み直す</button>
+    </form>
+    <form>
+        <label><input id="mode" type="checkbox"> 再生中、ケイがヘッドフォンを着け、待機中はソファで本を読む</label>
+        <label><input id="autoplay" type="checkbox"> 起動したら続きから再生する</label>
+        <label><input id="tell" type="checkbox"> 曲名と音の感じをケイ（会話モデル）に知らせる</label>
+        <label><input id="cd" type="checkbox"> 部屋にCDプレーヤーを置く（クリックで再生・停止）</label>
+        <label><input id="cd_open" type="checkbox"> クリックしたとき、この画面も開く</label>
+        <label>CDプレーヤーで流す時間<select id="cd_seconds"><option value="30">30秒</option><option value="60">1分</option><option value="180">3分</option><option value="300">5分</option><option value="0">止めるまで</option></select></label>
+        <label>聴き終えた曲の感想<select id="comments"><option value="off">言わない</option><option value="sometimes">ときどき言う</option><option value="often">よく言う</option></select></label>
+    </form>
+</details>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const ERRORS = { folder_missing: "フォルダが見つかりません。", folder_unreadable: "フォルダを読めませんでした。", folder_empty: "再生できる曲がありません（mp3・m4a・aac・flac・ogg・opus・wav・webm）。", picker_unavailable: "この環境では選択画面を開けません。パスを入力してください。", track_missing: "ファイルが見つかりません。" };
+const REPEAT = { all: ["⟳", "全曲をくり返す"], one: ["①", "1曲をくり返す"], off: ["→", "最後で止まる"] };
+let serial = 0, now = null, total = 0, shown = [], listed = "", drag = false, volumeTimer = 0, at = 0, local = "";
+const waiting = new Map();
+function call(action, args = {}) { return new Promise((done, fail) => { const id = "p" + ++serial; waiting.set(id, [done, fail]); parent.postMessage({ type: "kei:call", id, action, arguments: args }, "*"); }); }
+addEventListener("message", ({ source, data }) => {
+    if (source !== parent || !data) return;
+    if (data.type === "kei:result" && waiting.has(data.id)) { const [done, fail] = waiting.get(data.id); waiting.delete(data.id); data.ok ? done(data.result) : fail(new Error(data.error?.message)); }
+    else if (data.type === "kei:event" && data.topic === "music.changed") refresh();
+});
+function show(status) {
+    if (!status) return;
+    if (status.error && !("seq" in status)) { local = ERRORS[status.error] || "操作できませんでした。"; note(); return; }
+    local = "";
+    now = status; at = performance.now();
+    const t = now.track;
+    $("title").textContent = t ? t.title : now.folder ? "曲が選ばれていません" : "まず音楽フォルダを選んでください";
+    $("artist").textContent = t ? [t.artist, t.album].filter(Boolean).join(" · ") : "";
+    $("play").textContent = now.playing ? "⏸\uFE0E" : "▶\uFE0E";
+    $("play").setAttribute("aria-label", now.playing ? "一時停止" : "再生"); $("play").title = now.playing ? "一時停止" : "再生";
+    for (const id of ["play", "next", "previous"]) $(id).disabled = !now.count;
+    $("shuffle").setAttribute("aria-pressed", String(now.shuffle));
+    $("repeat").textContent = REPEAT[now.repeat][0]; $("repeat").title = REPEAT[now.repeat][1]; $("repeat").setAttribute("aria-label", REPEAT[now.repeat][1]);
+    if (document.activeElement !== $("volume")) $("volume").value = now.volume;
+    $("percent").textContent = `${Math.round($("volume").value * 100)}%`;
+    if (document.activeElement !== $("folder")) $("folder").value = now.folder;
+    $("mode").checked = now.mode; $("autoplay").checked = now.autoplay; $("tell").checked = now.tell;
+    $("cd").checked = now.cd; $("cd_open").checked = now.cdOpen; $("cd_open").disabled = $("cd_seconds").disabled = !now.cd;
+    if (document.activeElement !== $("cd_seconds")) $("cd_seconds").value = String(now.cdSeconds);
+    if (document.activeElement !== $("comments")) $("comments").value = now.comments;
+    $("comments").disabled = !now.tell || !now.mode;
+    $("pick").hidden = !now.canPick; $("pick").disabled = now.picking; $("pick").textContent = now.picking ? "選択中…" : "選ぶ…";
+    if (!now.folder) $("setup").open = true;
+    note(); clock(); mark();
+    const key = [now.folder, now.count, now.scanning].join("|");
+    if (key !== listed) { listed = key; load(true); }
+}
+function note() { $("note").textContent = local || (!now ? "" : now.scanning ? "フォルダを読んでいます…" : now.error ? ERRORS[now.error] || "" : now.message || (now.count ? `${now.count} 曲` : "")); }
+function position() { return now ? Math.min(now.duration || 1e9, now.position + (now.playing ? (performance.now() - at) / 1000 : 0)) : 0; }
+function clock() {
+    if (!now) return;
+    $("seek").disabled = !now.duration;
+    $("seek").max = Math.max(1, Math.floor(now.duration));
+    $("length").textContent = time(now.duration || 0);
+    if (!drag) { $("seek").value = position(); $("at").textContent = time(position()); }
+}
+function mark() { for (const li of $("list").children) li.setAttribute("aria-current", String(li.dataset.id === now?.track?.id)); }
+async function load(fresh) {
+    const query = $("query").value;
+    const r = await call("library", { query, offset: fresh ? 0 : shown.length }).catch(() => null);
+    if (!r || r.error || query !== $("query").value) return;
+    shown = fresh ? r.tracks : [...shown, ...r.tracks]; total = r.total;
+    const rows = r.tracks.map(t => {
+        const li = document.createElement("li"), b = document.createElement("button"), name = document.createElement("span"), from = document.createElement("small");
+        li.dataset.id = t.id; b.type = "button"; name.textContent = t.title; from.textContent = t.artist || t.album;
+        if (t.bad) name.className = "bad";
+        b.append(name, from); b.addEventListener("click", () => act("control", { do: "play", id: t.id }));
+        li.append(b);
+        return li;
+    });
+    if (fresh) $("list").replaceChildren(...rows); else $("list").append(...rows);
+    $("more").hidden = shown.length >= total;
+    mark();
+}
+async function act(action, args) { try { show(await call(action, args)); } catch (error) { local = error.message || "操作できませんでした。"; note(); } }
+let busy = false;
+async function refresh() { if (busy) return; busy = true; try { show(await call("status")); } catch { /* closing */ } finally { busy = false; } }
+$("play").addEventListener("click", () => act("control", { do: now?.playing ? "pause" : "play" }));
+for (const id of ["next", "previous"]) $(id).addEventListener("click", () => act("control", { do: id }));
+$("shuffle").addEventListener("click", () => act("settings", { shuffle: !now?.shuffle }));
+$("repeat").addEventListener("click", () => act("settings", { repeat: { all: "one", one: "off", off: "all" }[now?.repeat ?? "all"] }));
+$("seek").addEventListener("input", () => { drag = true; $("at").textContent = time(Number($("seek").value)); });
+$("seek").addEventListener("change", () => { drag = false; act("control", { do: "seek", position: Number($("seek").value) }); });
+$("volume").addEventListener("input", () => { $("percent").textContent = `${Math.round($("volume").value * 100)}%`; clearTimeout(volumeTimer); volumeTimer = setTimeout(() => act("settings", { volume: Number($("volume").value) }), 120); });
+$("query").addEventListener("input", () => { clearTimeout(load.timer); load.timer = setTimeout(() => load(true), 200); });
+$("more").addEventListener("click", () => load(false));
+$("folder-form").addEventListener("submit", event => { event.preventDefault(); $("folder").blur(); act("settings", { folder: $("folder").value }); });
+$("pick").addEventListener("click", () => act("folder.pick", {}));
+$("rescan").addEventListener("click", () => act("settings", { rescan: true }));
+$("comments").addEventListener("change", () => { $("comments").blur(); act("settings", { comments: $("comments").value }); });
+$("cd_seconds").addEventListener("change", () => { $("cd_seconds").blur(); act("settings", { cd_seconds: Number($("cd_seconds").value) }); });
+for (const id of ["mode", "autoplay", "tell", "cd", "cd_open"]) $(id).addEventListener("change", () => act("settings", { [id]: $(id).checked }));
+refresh();
+setInterval(clock, 500);
+setInterval(refresh, 2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Kei Studio — 描画</title>
+    <link rel="stylesheet" href="./capture.css">
+</head>
+<body>
+    <!-- Kei Studio draws a work here, unseen, for render.capture (docs/sdk/STUDIO-MCP.md). The canvas goes after this. -->
+    <div id="scene-background-layer" hidden></div>
+    <script src="./studio-options.js"></script>
+    <script src="../renderer/stage/fit.js"></script>
+    <script src="../renderer/stage/works.js"></script>
+    <script src="../renderer/stage/content.js"></script>
+    <script src="./capture.js"></script>
+</body>
+</html>

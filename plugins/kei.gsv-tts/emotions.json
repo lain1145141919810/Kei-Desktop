@@ -1,0 +1,351 @@
+{
+  "enabled": true,
+  "description": "The reply model chooses per-sentence emotion in the same generation; private metadata is stripped before display, memory and TTS. Local rules handle missing metadata.",
+  "aliases": {
+    "gentle": "warm",
+    "subdued": "sad",
+    "bashful": "shy",
+    "开心": "happy",
+    "兴奋": "excited",
+    "温柔": "warm",
+    "害羞": "shy",
+    "低落": "sad",
+    "认真": "serious",
+    "生气": "angry",
+    "惊讶": "surprised",
+    "普通": "neutral"
+  },
+  "text_rules": [
+    {
+      "style": "angry",
+      "phrases": [
+        "我生气了",
+        "我很生气",
+        "我有点生气",
+        "我不高兴",
+        "我可要生气",
+        "怒っています",
+        "怒りますよ"
+      ]
+    },
+    {
+      "style": "sad",
+      "phrases": [
+        "我很难过",
+        "我有点难过",
+        "我有些难过",
+        "我很伤心",
+        "有些遗憾",
+        "有点遗憾",
+        "悲しいです",
+        "寂しいです"
+      ]
+    },
+    {
+      "style": "shy",
+      "phrases": [
+        "我有点害羞",
+        "有些不好意思",
+        "我有点不好意思",
+        "别这么夸我",
+        "不要这么夸我",
+        "恥ずかしい",
+        "照れます"
+      ]
+    },
+    {
+      "style": "excited",
+      "phrases": [
+        "太棒了",
+        "太好了",
+        "终于成功了",
+        "大成功",
+        "やった",
+        "大成功です"
+      ]
+    },
+    {
+      "style": "surprised",
+      "phrases": [
+        "没想到会这样",
+        "没想到竟然",
+        "我有点惊讶",
+        "真没想到",
+        "びっくりしました",
+        "驚きました"
+      ]
+    },
+    {
+      "style": "happy",
+      "phrases": [
+        "我很开心",
+        "我很高兴",
+        "我很喜欢",
+        "我也很开心",
+        "很高兴见到",
+        "真开心",
+        "嬉しいです",
+        "楽しいです"
+      ]
+    },
+    {
+      "style": "warm",
+      "phrases": [
+        "辛苦了",
+        "欢迎回来",
+        "我会陪着你",
+        "我陪着你",
+        "慢慢来",
+        "别着急",
+        "好好休息",
+        "不用担心",
+        "没关系",
+        "お疲れ",
+        "おかえり",
+        "ゆっくり休",
+        "大丈夫ですよ"
+      ]
+    },
+    {
+      "style": "serious",
+      "phrases": [
+        "请务必",
+        "需要注意的是",
+        "认真来说",
+        "这里要注意",
+        "请注意安全",
+        "気をつけて",
+        "注意してください"
+      ]
+    }
+  ],
+  "styles": {
+    "neutral": {
+      "enabled": true,
+      "voice": "kei",
+      "ref_audio_path": "C:\\Users\\<User>\\GPT-SoVITS\\GPT_SoVITS\\ref.wav",
+      "affect": {
+        "valence": 0.0,
+        "arousal": 0.25,
+        "dominance": 0.0,
+        "intensity": 0.25,
+        "warmth": 0.55,
+        "certainty": 0.55,
+        "restraint": 0.7
+      },
+      "tuning": {
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "existing_default",
+      "source_audio": null,
+      "prompt_text": "言わなきゃいけないんですよね？ブルーアーカイブ。",
+      "listening_review": "pending_user_audition"
+    },
+    "warm": {
+      "enabled": true,
+      "voice": "kei_warm",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\warm.wav",
+      "affect": {
+        "valence": 0.15,
+        "arousal": 0.25,
+        "dominance": 0.0,
+        "intensity": 0.3,
+        "warmth": 0.88,
+        "certainty": 0.65,
+        "restraint": 0.75
+      },
+      "tuning": {
+        "speed": 1.02,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0000454400_0000657920.wav",
+      "prompt_text": "これから先生のことを見守らせていただきますね",
+      "listening_review": "pending_user_audition"
+    },
+    "happy": {
+      "enabled": true,
+      "voice": "kei_happy",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\happy.wav",
+      "affect": {
+        "valence": 0.55,
+        "arousal": 0.58,
+        "dominance": 0.0,
+        "intensity": 0.55,
+        "warmth": 0.78,
+        "certainty": 0.75,
+        "restraint": 0.55
+      },
+      "tuning": {
+        "speed": 1.1,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0014581120_0014703680.wav",
+      "prompt_text": "なんだか楽しいです。",
+      "listening_review": "pending_user_audition"
+    },
+    "shy": {
+      "enabled": true,
+      "voice": "kei_shy",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\shy.wav",
+      "affect": {
+        "valence": 0.4,
+        "arousal": 0.72,
+        "dominance": -0.3,
+        "intensity": 0.6,
+        "warmth": 0.8,
+        "certainty": 0.28,
+        "restraint": 0.8
+      },
+      "tuning": {
+        "speed": 1.03,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0000809280_0000980160.wav",
+      "prompt_text": "い、嫌なのかって?と、というより…",
+      "listening_review": "pending_user_audition"
+    },
+    "sad": {
+      "enabled": true,
+      "voice": "kei_sad",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\sad.wav",
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.28,
+        "dominance": -0.2,
+        "intensity": 0.5,
+        "warmth": 0.6,
+        "certainty": 0.4,
+        "restraint": 0.85
+      },
+      "tuning": {
+        "speed": 0.98,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0009027840_0009188480.wav",
+      "prompt_text": "今まではそれも、一人でやらなければと思っていたのですが…",
+      "listening_review": "pending_user_audition"
+    },
+    "serious": {
+      "enabled": true,
+      "voice": "kei_serious",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\serious.wav",
+      "affect": {
+        "valence": -0.28,
+        "arousal": 0.4,
+        "dominance": 0.35,
+        "intensity": 0.55,
+        "warmth": 0.45,
+        "certainty": 0.85,
+        "restraint": 0.82
+      },
+      "tuning": {
+        "speed": 1.04,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0002008640_0002203520.wav",
+      "prompt_text": "これを機に言わせてもらいますが、食事はちゃんととっていますか?",
+      "listening_review": "pending_user_audition"
+    },
+    "angry": {
+      "enabled": true,
+      "voice": "kei_angry",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\angry.wav",
+      "affect": {
+        "valence": -0.45,
+        "arousal": 0.7,
+        "dominance": 0.3,
+        "intensity": 0.65,
+        "warmth": 0.35,
+        "certainty": 0.8,
+        "restraint": 0.5
+      },
+      "tuning": {
+        "speed": 1.08,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0002889280_0003062400.wav",
+      "prompt_text": "ああ、もう。だからそんな風に子供扱いしないでください。",
+      "listening_review": "pending_user_audition"
+    },
+    "surprised": {
+      "enabled": true,
+      "voice": "kei_surprised",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\surprised.wav",
+      "affect": {
+        "valence": 0.05,
+        "arousal": 0.75,
+        "dominance": 0.0,
+        "intensity": 0.6,
+        "warmth": 0.55,
+        "certainty": 0.25,
+        "restraint": 0.55
+      },
+      "tuning": {
+        "speed": 1.1,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "original_clip_and_transcript",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0003807360_0003973120.wav",
+      "prompt_text": "え?私がちゃんといるのか確認するのが仕事?",
+      "listening_review": "pending_user_audition"
+    },
+    "excited": {
+      "enabled": true,
+      "voice": "kei_happy",
+      "ref_audio_path": "<KeiRuntime>\\assets\\voice\\emotions\\happy.wav",
+      "affect": {
+        "valence": 0.7,
+        "arousal": 0.76,
+        "dominance": 0.1,
+        "intensity": 0.72,
+        "warmth": 0.75,
+        "certainty": 0.8,
+        "restraint": 0.4
+      },
+      "tuning": {
+        "speed": 1.14,
+        "cut_method": "按中文句号。切",
+        "pause_second": 0.18
+      },
+      "reference_basis": "happy_reference_with_lively_tempo",
+      "source_audio": "C:\\Users\\<User>\\GPT-SoVITS\\output\\denoise_opt\\kei-ref.wav_0014581120_0014703680.wav",
+      "prompt_text": "なんだか楽しいです。",
+      "listening_review": "pending_user_audition"
+    }
+  },
+  "model_decision": {
+    "enabled": true,
+    "protocol": "kei_emotion_prefix_v1",
+    "fallback": "local_rules"
+  },
+  "stability": {
+    "enabled": true,
+    "max_intensity": 0.35,
+    "mild_styles": {
+      "excited": "happy",
+      "angry": "serious",
+      "surprised": "warm",
+      "shy": "warm",
+      "sad": "serious"
+    },
+    "scope": "one_reference_per_reply",
+    "daily_style": "warm",
+    "reference_switch_threshold": 0.7,
+    "daily_speed": 1.07,
+    "max_affect_intensity": 0.28
+  }
+}

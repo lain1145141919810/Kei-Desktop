@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Blender</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0f14; color: #e8e6e1; font: 13px system-ui, sans-serif; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .8s; }
+  #badge { position: absolute; right: 14px; bottom: 14px; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<img id="a" alt=""><img id="b" alt="" style="opacity:0">
+<div id="badge" role="status">準備中…</div>
+<script>
+"use strict";
+// Render API v2 sample: Kei's scene, character and live pose go to a Blender process (this plugin's worker starts it);
+// the stills it renders are shown here, cross-fading. Real time it is not: a new still is made when the pose has
+// changed and the last render is done, at most once every few seconds.
+const badge = document.getElementById("badge"), imgs = [document.getElementById("a"), document.getElementById("b")];
+let id = 0, scene = null, files = null, pose = null, poseKey = "", drawnKey = "", busy = false, shown = 0, every = 20000, last = 0;
+const waiting = new Map();
+function ask(type, extra = {}) {
+  const key = "r" + (++id);
+  parent.postMessage({ type, id: key, ...extra }, "*");
+  return new Promise((resolve, reject) => waiting.set(key, { resolve, reject }));
+}
+const call = (action, args) => ask("kei:call", { action, arguments: args });
+addEventListener("message", e => {
+  if (e.source !== parent) return;
+  const d = e.data;
+  if (d?.type === "kei:result" && waiting.has(d.id)) { const w = waiting.get(d.id); waiting.delete(d.id); d.ok ? w.resolve(d.result) : w.reject(Object.assign(new Error(d.error?.message || d.error?.code), d.error)); }
+  if (d?.type === "kei:render" && d.kind === "pose" && d.pose) {
+    pose = d.pose;
+    // A new still only when she has really moved (rounded), not for breathing.
+    poseKey = JSON.stringify([pose.root.position.map(v => v.toFixed(1)), pose.root.yaw.toFixed(1), pose.camera.position.map(v => v.toFixed(1)),
+      ["leftUpperArm", "rightUpperArm", "leftUpperLeg", "head"].map(b => (pose.bones[b] ?? []).map(v => v.toFixed(1)))]);
+  }
+});
+async function sha256(bytes) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+function b64(bytes) { let s = ""; const u = new Uint8Array(bytes); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); }
+// The files go to the worker once, in 1 MiB pieces, and are kept there by their hash.
+async function send(bytes, ext, label) {
+  const sha = crypto.subtle ? await sha256(bytes) : null, token = sha ? null : Math.random().toString(36).slice(2, 14);
+  if (sha && (await call("have", { sha, ext })).have) return sha;
+  const total = Math.ceil(bytes.byteLength / 1048576);
+  let answer = null;
+  for (let i = 0; i < total; i++) {
+    badge.textContent = `${label}を Blender に渡しています… ${Math.round((i + 1) / total * 100)}%`;
+    answer = await call("upload", { sha, token, ext, index: i, total, size: bytes.byteLength, data: b64(bytes.slice(i * 1048576, (i + 1) * 1048576)) });
+  }
+  return answer.sha;
+}
+async function loop() {
+  if (!busy && files && pose && poseKey !== drawnKey && Date.now() - last > every) {
+    busy = true; last = Date.now();
+    const key = poseKey;
+    badge.textContent = "Blender で描いています…";
+    try {
+      let job = await call("render", { scene: files.scene, character: files.character, things: files.things, pose });
+      while (job.state === "pending") { await new Promise(r => setTimeout(r, 700)); job = await call("result", { jobId: job.jobId }); }
+      if (job.state !== "ready") throw new Error(job.error || job.state);
+      const next = imgs[1 - shown];
+      next.src = "data:image/png;base64," + job.png;
+      next.style.opacity = 1; imgs[shown].style.opacity = 0; shown = 1 - shown;
+      drawnKey = key;
+      badge.textContent = `${job.engine === "CYCLES" ? "Cycles" : "EEVEE"}・${job.seconds} 秒`;
+    } catch (error) {
+      badge.textContent = "描けませんでした：" + error.message;
+      if (/blender_unavailable|vrm_addon_missing|blender_exited/.test(error.message)) parent.postMessage({ type: "kei:render-error", id: "e" + id, message: "Blender: " + error.message }, "*");
+    } finally { busy = false; }
+  }
+  setTimeout(loop, 500);
+}
+(async () => {
+  try {
+    scene = await ask("kei:render-ready");
+    if (scene.api < 2) throw new Error("Kei の Render API 2 が必要です");
+    const read = async x => (await ask("kei:render-read", x.official ? { official: "character" } : { package: x.package, file: x.file })).bytes;
+    files = { scene: await send(await read(scene.scene), "glb", "部屋"), character: await send(await read(scene.character), "vrm", "キャラクター"), things: {} };
+    for (const t of [...(scene.props ?? []), ...(scene.wearables ?? [])]) files.things[t.id] = await send(await read(t), "glb", "小物");
+    every = 5000;
+    badge.textContent = "姿勢を待っています…";
+    loop();
+  } catch (error) {
+    badge.textContent = "準備できませんでした：" + error.message;
+    parent.postMessage({ type: "kei:render-error", id: "e0", message: String(error.message) }, "*");
+  }
+})();
+</script>
+</body>
+</html>

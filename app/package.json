@@ -1,0 +1,12 @@
+{
+  "name": "kei-desktop-shell",
+  "version": "0.4.0-alpha.1",
+  "description": "Kei Desktop shell",
+  "main": "src/main/boot.js",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test ../tests/app/"
+  }
+}

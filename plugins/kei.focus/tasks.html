@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>今日のタスク</title>
+<style>main{max-width:680px;margin:auto;padding:16px}ul{padding:0;list-style:none}li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--ui-line)}.task-text{flex:1;min-width:120px;overflow-wrap:anywhere}form{display:flex;gap:8px}input{flex:1}</style>
+<main><h1>今日のタスク</h1><form id="add-task"><input id="new-task" maxlength="200" aria-label="新しいタスク"><button type="submit">追加</button></form><ul id="tasks"></ul><button id="clear-done" type="button" hidden>完了したタスクを消去</button><p id="task-status" role="status"></p></main><script>
+const rows = document.getElementById("tasks");
+const message = document.getElementById("task-status");
+const input = document.getElementById("new-task");
+const clear = document.getElementById("clear-done");
+let busy = false;
+let sequence = 0;
+let pendingId = null;
+function call(action, args = {}) {
+    if (busy) return;
+    busy = true;
+    document.body.setAttribute("aria-busy", "true");
+    pendingId = "task-" + (++sequence);
+    parent.postMessage({type:"kei:call", id:pendingId, action, arguments:args}, "*");
+}
+function button(label, op, id) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", () => call("tasks.edit", {operation:op,id}));
+    return b;
+}
+function render(data) {
+    rows.replaceChildren();
+    for (const task of [...data.tasks].sort((a,b)=>Number(a.done)-Number(b.done) || a.created-b.created)) {
+        const row = document.createElement("li");
+        const check = button(task.done ? "完了" : "未完了", "toggle", task.id);
+        check.setAttribute("role","checkbox");
+        check.setAttribute("aria-checked",String(task.done));
+        const title = document.createElement("span");
+        title.className = "task-text";
+        title.textContent = task.text;
+        row.append(check,title);
+        if (!task.done) {
+            const focus = button(task.id===data.focusId ? "集中中" : "集中する", "focus", task.id);
+            focus.setAttribute("aria-pressed",String(task.id===data.focusId));
+            row.append(focus);
+        }
+        if (task.blocks || task.delegated) {
+            const info = document.createElement("small");
+            info.textContent = [task.blocks ? "集中 " + task.blocks + " 回" : "",task.delegated ? "依頼済み" : ""].filter(Boolean).join(" · ");
+            row.append(info);
+        }
+        row.append(button("削除","remove",task.id));
+        rows.append(row);
+    }
+    clear.hidden = !data.tasks.some(task=>task.done);
+    message.textContent = data.tasks.length ? "" : "タスクはありません。";
+}
+window.addEventListener("message", ({source,data}) => {
+    if (source!==parent || data?.type!=="kei:result" || data.id!==pendingId) return;
+    busy = false;
+    document.body.setAttribute("aria-busy", "false");
+    if (!data.ok || data.result?.error) {message.textContent = "タスクを更新できませんでした。";return;}
+    if (clearAfterSave) {input.value = "";clearAfterSave = false;}
+    render(data.result);
+});
+let clearAfterSave = false;
+document.getElementById("add-task").addEventListener("submit",event=>{
+    event.preventDefault();
+    if (!input.value.trim() || busy) return;
+    clearAfterSave = true;
+    call("tasks.edit",{operation:"add",text:input.value});
+});
+clear.addEventListener("click",()=>call("tasks.edit",{operation:"clear-done"}));
+call("tasks.list");
+
+</script></html>

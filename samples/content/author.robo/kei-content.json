@@ -1,0 +1,6 @@
+{
+  "kind": "kei-content", "format": 2,
+  "id": "author.robo", "version": "1.0.0", "title": "Blenderのロボ", "author": "見本の作者C（キャラクター）", "license": "CC0-1.0",
+  "description": "Blender と VRM Add-on で作った VRM 1.0 のロボ。まばたきと笑顔の表情があります。",
+  "characters": [ { "id": "author.robo/robo", "title": "ロボ", "file": "robo.vrm" } ]
+}

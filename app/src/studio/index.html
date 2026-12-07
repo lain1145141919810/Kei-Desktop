@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src blob: data:; frame-src file:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kei Studio</title>
+    <link rel="icon" type="image/png" href="../../assets/icons/kei-studio.png">
+    <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+    <header class="bar">
+        <div class="brand"><span class="mark" aria-hidden="true"></span><span id="tool-name">Kei Studio</span></div>
+        <div class="bar-center" id="bar-center"></div>
+        <div class="bar-right"><div class="bar-end" id="bar-end"></div><div id="bar-lang"></div></div>
+    </header>
+    <main id="view"></main>
+    <!-- The stage of the work: content.js puts the Universal Renderer's canvas right after this element. -->
+    <template id="stage-slot"><div id="scene-background-layer" hidden></div></template>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="../renderer/shared/i18n-dict-zh.js"></script>
+    <script src="../renderer/shared/i18n.js"></script>
+    <script src="./studio-options.js"></script>
+    <script src="./effects.js"></script>
+    <script src="../renderer/shared/plugin-frames.js"></script>
+    <script src="../renderer/stage/fit.js"></script>
+    <script src="../renderer/stage/works.js"></script>
+    <script src="./marks.js"></script>
+    <script src="./studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Bilibili 設定</title>
+<style>
+  .box { padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-sunken); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .row button { margin: 0; }
+  .qr img { width: 180px; height: 180px; background: #fff; padding: 6px; border-radius: 10px; margin-top: 8px; }
+</style>
+<body>
+<h1>Bilibili 設定</h1>
+
+<section class="box">
+  <h2>アカウントと MCP 接続</h2>
+  <p id="server-info"></p>
+  <div class="row">
+    <button type="button" id="check">ログイン状態を確認</button>
+    <button type="button" id="login">QR ログイン</button>
+    <button type="button" id="login-check" hidden>スキャン状態を確認</button>
+  </div>
+  <output id="status" aria-live="polite"></output>
+  <div class="qr" id="qr"></div>
+</section>
+
+<section class="box">
+  <h2>ケイとの連携</h2>
+  <form id="prefs">
+    <label><input type="checkbox" id="tell"> 開いた動画の内容をケイ（会話モデル）に共有する</label>
+    <label><input type="checkbox" id="remark"> 新しい動画を開いたとき、ケイがひとこと感想を言う</label>
+  </form>
+</section>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let serial = 0;
+const pending = new Map();
+function call(action, args = {}) {
+    return new Promise((resolve, reject) => {
+        const id = "ba" + ++serial;
+        pending.set(id, { resolve, reject });
+        parent.postMessage({ type: "kei:call", id, action, arguments: args }, "*");
+    });
+}
+const rid = p => `${p}-${Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(16)).join("")}`;
+
+addEventListener("message", ({ source, data }) => {
+    if (source !== parent || data?.type !== "kei:result" || !pending.has(data.id)) return;
+    const job = pending.get(data.id);
+    pending.delete(data.id);
+    const err = data.ok ? data.result?.error : data.error;
+    if (err) job.reject(new Error(err.message || err.code));
+    else job.resolve(data.result);
+});
+
+async function refresh() {
+    try {
+        const s = await call("state");
+        $("server-info").textContent = `MCP サーバー ID：${s.serverId}` + (s.active ? ` · 共有中の動画：${s.active.title}（${s.active.bvid}）` : "");
+        $("tell").checked = Boolean(s.prefs?.tell_kei);
+        $("remark").checked = Boolean(s.prefs?.auto_remark);
+    } catch (err) {
+        $("status").textContent = err.message;
+    }
+}
+
+$("check").onclick = async () => {
+    $("status").textContent = "確認中…";
+    try {
+        const res = await call("account", { requestId: rid("acc") });
+        $("status").textContent = res.loggedIn ? `ログイン中：${res.username}（UID: ${res.uid}）` : (res.message || "ログインが必要です");
+    } catch (err) { $("status").textContent = err.message; }
+};
+
+$("login").onclick = async () => {
+    $("status").textContent = "QR コードを生成中…";
+    $("qr").replaceChildren();
+    try {
+        const res = await call("login", { requestId: rid("qr") });
+        $("status").textContent = res.message || res.status;
+        if (res.qrcodeImage) {
+            const img = document.createElement("img");
+            img.alt = "Bilibili ログイン QR コード";
+            img.src = res.qrcodeImage;
+            $("qr").append(img);
+            $("login-check").hidden = false;
+        }
+    } catch (err) { $("status").textContent = err.message; }
+};
+
+$("login-check").onclick = async () => {
+    $("status").textContent = "スキャン確認中…";
+    try {
+        const res = await call("login.check", { requestId: rid("qrc") });
+        $("status").textContent = res.message || res.status;
+        if (res.status === "done" || res.status === "already_logged_in") {
+            $("qr").replaceChildren();
+            $("login-check").hidden = true;
+        }
+    } catch (err) { $("status").textContent = err.message; }
+};
+
+$("tell").onchange = () => void call("settings", { tell_kei: $("tell").checked }).then(refresh).catch(e => { $("status").textContent = e.message; });
+$("remark").onchange = () => void call("settings", { auto_remark: $("remark").checked }).then(refresh).catch(e => { $("status").textContent = e.message; });
+
+void refresh();
+</script>
+</body>
+</html>

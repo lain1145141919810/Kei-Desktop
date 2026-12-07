@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>見取り図</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--ink); --bg: #f4f1ea; --ink: #2b2a28; --line: #6b665d; --soft: #d9d3c6; --accent: #d0563b; --cam: #3a6fb0; }
+  body.dark { --bg: #171a21; --ink: #e8e6e1; --line: #9aa3b2; --soft: #2a303b; --accent: #ff8a65; --cam: #7fb2ff; }
+  svg { width: 100%; height: 100%; display: block; }
+  .thing { fill: var(--soft); stroke: var(--line); stroke-width: .012; }
+  .thing.click { cursor: pointer; stroke: var(--accent); stroke-dasharray: .05 .03; }
+  .thing.click:hover { fill: var(--accent); fill-opacity: .25; }
+  .spot { fill: none; stroke: var(--line); stroke-width: .012; }
+  .cam { fill: var(--cam); fill-opacity: .25; stroke: var(--cam); stroke-width: .012; }
+  .cam.on { fill-opacity: .6; }
+  .label { font-size: .12px; fill: var(--ink); }
+  .her { fill: var(--accent); }
+  .ring { fill: none; stroke: var(--accent); stroke-width: .02; }
+  #panel { position: absolute; left: 16px; bottom: 16px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--soft); line-height: 1.7; max-width: 42ch; }
+  #panel b { font-weight: 600; }
+</style>
+</head>
+<body>
+<svg id="plan" viewBox="-4 -4 8 8" preserveAspectRatio="xMidYMid meet" aria-label="見取り図"></svg>
+<div id="panel" role="status">読み込み中…</div>
+<script>
+"use strict";
+// An external renderer for Kei, written without three.js: it reads the GLB the user chose and draws a floor plan in SVG.
+// Everything comes through the Render API: kei:render-ready → the scene; kei:render-read → files; kei:render state.
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plan"), panel = document.getElementById("panel");
+let id = 0, scene = null, plan = null, state = null;
+const waiting = new Map();
+function ask(type, extra = {}) {
+  const key = "r" + (++id);
+  parent.postMessage({ type, id: key, ...extra }, "*");
+  return new Promise((resolve, reject) => waiting.set(key, { resolve, reject }));
+}
+addEventListener("message", e => {
+  if (e.source !== parent) return;
+  const d = e.data;
+  if (d?.type === "kei:result" && waiting.has(d.id)) { const w = waiting.get(d.id); waiting.delete(d.id); d.ok ? w.resolve(d.result) : w.reject(Object.assign(new Error(d.error?.message || d.error?.code), d.error)); }
+  if (d?.type === "kei:render" && d.kind === "state") { state = d.state; draw(); }
+  if (d?.type === "kei:theme") document.body.classList.toggle("dark", /night|yoru/.test(d.theme));
+});
+
+// ---- glTF: nodes, world matrices, mesh bounds
+function glb(buffer) {
+  const v = new DataView(buffer);
+  if (v.getUint32(0, true) !== 0x46546c67) throw new Error("not a GLB");
+  const n = v.getUint32(12, true);
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, n)));
+}
+const mul = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+function local(node) {
+  if (node.matrix) return node.matrix;
+  const [x, y, z, w] = node.rotation ?? [0, 0, 0, 1], [sx, sy, sz] = node.scale ?? [1, 1, 1], [tx, ty, tz] = node.translation ?? [0, 0, 0];
+  return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0,
+          2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+          2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
+}
+const apply = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+const dir = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2], m[1] * p[0] + m[5] * p[1] + m[9] * p[2], m[2] * p[0] + m[6] * p[1] + m[10] * p[2]];
+function layout(doc) {
+  const out = { boxes: [], spots: new Map(), cameras: new Map(), screens: [] };
+  const root = doc.scenes?.[doc.scene ?? 0]?.nodes ?? [];
+  const walk = (i, parentMatrix, owner) => {
+    const node = doc.nodes[i], m = mul(parentMatrix, local(node)), name = node.name ?? "";
+    const clickable = name.startsWith("object.") || typeof node.extras?.kei_object === "string";
+    const mine = clickable ? name : owner;
+    if (name.startsWith("spot.")) { const f = dir(m, [0, 0, 1]); out.spots.set(name, { at: apply(m, [0, 0, 0]), face: Math.atan2(f[0], f[2]) }); }
+    if (node.camera !== undefined) { const f = dir(m, [0, 0, -1]); out.cameras.set(name, { at: apply(m, [0, 0, 0]), face: Math.atan2(f[0], f[2]) }); }
+    if (node.mesh !== undefined) {
+      let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], top = -Infinity;
+      for (const prim of doc.meshes[node.mesh].primitives) {
+        const acc = doc.accessors[prim.attributes.POSITION];
+        if (!acc?.min) continue;
+        for (let k = 0; k < 8; k++) {
+          const p = apply(m, [k & 1 ? acc.max[0] : acc.min[0], k & 2 ? acc.max[1] : acc.min[1], k & 4 ? acc.max[2] : acc.min[2]]);
+          for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], p[j]); hi[j] = Math.max(hi[j], p[j]); }
+          top = Math.max(top, p[1]);
+        }
+      }
+      // The floor and the walls stay outlines; only things that stand in the room are filled.
+      const flat = hi[1] - lo[1] < 0.15 && lo[1] < 0.05, wall = hi[1] - lo[1] > 2.2;
+      if (Number.isFinite(top)) out.boxes.push({ name, owner: mine, lo, hi, kind: flat ? "floor" : wall ? "wall" : "thing", screen: node.extras?.kei_screen ?? null });
+    }
+    for (const c of node.children ?? []) walk(c, m, mine);
+  };
+  for (const i of root) walk(i, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], null);
+  return out;
+}
+
+// ---- drawing: x to the right, glTF +Z toward the viewer (down on the page)
+const el = (tag, attrs = {}, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; return n; };
+const ACTIVITY = { "agent.running": "エージェントが作業中", "agent.waiting": "確認待ち", "agent.succeeded": "作業が完了", "agent.failed": "作業が失敗", "focus.running": "集中中", "focus.break": "休憩中", "reading.open": "読書中", "conversation.thinking": "返事を考え中" };
+function draw() {
+  if (!plan) return;
+  const parts = [];
+  const all = plan.boxes.filter(b => b.kind !== "floor");
+  const marks = [...plan.spots.values(), ...plan.cameras.values()].map(m => m.at);
+  const xs = [...plan.boxes.flatMap(b => [b.lo[0], b.hi[0]]), ...marks.map(p => p[0])], zs = [...plan.boxes.flatMap(b => [b.lo[2], b.hi[2]]), ...marks.map(p => p[2])];
+  const pad = .6, x0 = Math.min(...xs) - pad, z0 = Math.min(...zs) - pad, w = Math.max(...xs) - Math.min(...xs) + 2 * pad, h = Math.max(...zs) - Math.min(...zs) + 2 * pad;
+  svg.setAttribute("viewBox", `${x0} ${z0} ${w} ${h}`);
+  for (const b of plan.boxes.filter(b => b.kind === "floor")) parts.push(el("rect", { x: b.lo[0], y: b.lo[2], width: b.hi[0] - b.lo[0], height: b.hi[2] - b.lo[2], fill: "none", stroke: "var(--soft)", "stroke-width": .02 }));
+  const objectId = name => scene.scene.objects.find(o => o.id.endsWith(":" + name));
+  for (const b of all.sort((a, c) => (a.hi[1] - c.hi[1]))) {
+    const o = b.owner && objectId(b.owner);
+    const r = el("rect", { x: b.lo[0], y: b.lo[2], width: Math.max(.02, b.hi[0] - b.lo[0]), height: Math.max(.02, b.hi[2] - b.lo[2]), class: "thing" + (o ? " click" : "") });
+    if (o) { r.append(el("title", {}, o.label)); r.addEventListener("click", () => ask("kei:render-pick", { object: o.id }).catch(() => {})); }
+    parts.push(r);
+    if (b.screen === "agent") {
+      const act = state?.activity ?? [];
+      const text = act.includes("agent.waiting") ? "確認待ち" : act.includes("agent.running") ? "作業中" : "待機";
+      parts.push(el("text", { x: (b.lo[0] + b.hi[0]) / 2, y: b.hi[2] + .16, class: "label", "text-anchor": "middle" }, "画面：" + text));
+    }
+  }
+  const perf = state?.performance ?? null;
+  for (const [name, c] of plan.cameras) {
+    const on = name === (perf?.camera ?? scene.scene.camera);
+    const a = c.face, s = .22, p = c.at;
+    const tri = [[p[0], p[2]], [p[0] + Math.sin(a - .45) * s * 2, p[2] + Math.cos(a - .45) * s * 2], [p[0] + Math.sin(a + .45) * s * 2, p[2] + Math.cos(a + .45) * s * 2]];
+    parts.push(el("polygon", { points: tri.map(q => q.join(",")).join(" "), class: "cam" + (on ? " on" : "") }));
+    parts.push(el("text", { x: p[0], y: p[2] - .08, class: "label", "text-anchor": "middle" }, name));
+  }
+  for (const [name, s] of plan.spots) {
+    parts.push(el("circle", { cx: s.at[0], cy: s.at[2], r: .16, class: "spot" }));
+    parts.push(el("text", { x: s.at[0], y: s.at[2] + .32, class: "label", "text-anchor": "middle" }, name));
+  }
+  // Where she is: the performance's spot, else home.
+  const spot = plan.spots.get(perf?.spot ?? scene.scene.home) ?? [...plan.spots.values()][0];
+  if (spot) {
+    const [x, , z] = spot.at, a = spot.face;
+    if (state?.speaking) parts.push(el("circle", { cx: x, cy: z, r: .3, class: "ring" }));
+    parts.push(el("circle", { cx: x, cy: z, r: .14, class: "her" }));
+    parts.push(el("line", { x1: x, y1: z, x2: x + Math.sin(a) * .34, y2: z + Math.cos(a) * .34, stroke: "var(--accent)", "stroke-width": .05, "stroke-linecap": "round" }));
+  }
+  svg.replaceChildren(...parts);
+  const motion = perf?.motion ? Object.values(perf.motion).filter(Boolean).map(m => m.split("/")[1]).join(" → ") : "なし";
+  const title = scene.performances.find(p => p.spot === perf?.spot && JSON.stringify(p.motion ?? null) === JSON.stringify(perf?.motion ?? null))?.title;
+  panel.innerHTML = "";
+  for (const [k, v] of [["シーン", scene.scene.title], ["演出", perf ? (title ?? "（指定）") : "待機"], ["モーション", motion], ["表情", state?.face ?? "neutral"],
+                        ["いま", (state?.activity ?? []).map(a => ACTIVITY[a] ?? state?.labels?.[a] ?? a).join("・") || "特になし"], ["声", state?.speaking ? "話している" : state?.thinking ? "考えている" : "—"]]) {
+    const line = document.createElement("div"); const b = document.createElement("b"); b.textContent = k + "："; line.append(b, v); panel.append(line);
+  }
+}
+
+(async () => {
+  try {
+    scene = await ask("kei:render-ready");
+    const file = await ask("kei:render-read", { package: scene.scene.package, file: scene.scene.file });
+    plan = layout(glb(file.bytes));
+    draw();
+  } catch (error) {
+    panel.textContent = "描けませんでした：" + error.message;
+    parent.postMessage({ type: "kei:render-error", id: "e", message: String(error.message) }, "*");
+  }
+})();
+</script>
+</body>
+</html>

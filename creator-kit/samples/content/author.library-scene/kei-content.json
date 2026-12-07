@@ -1,0 +1,26 @@
+{
+  "kind": "kei-content",
+  "format": 2,
+  "id": "author.library-scene",
+  "version": "1.1.0",
+  "title": "古い図書館",
+  "author": "見本の作者A（部屋）",
+  "license": "CC0-1.0",
+  "description": "本棚・肘掛け椅子・書見台の魔法の本・柱時計・大きな窓のある図書館。座る場所（seat）・立つ場所（stand）・窓辺（window）と、家具をよける通り道（walk）があります。窓と照明は時間帯で変わります。Kei Scene Tools（Blender アドオン）で作りました。",
+  "scenes": [
+    {
+      "id": "author.library-scene/library",
+      "title": "古い図書館",
+      "file": "library.glb",
+      "home": "anchor.stand.home",
+      "camera": "camera.wide"
+    }
+  ],
+  "bindings": {
+    "roles": {
+      "agent-console": "open:sessions",
+      "bookshelf": "open:reading",
+      "calendar": "open:focus"
+    }
+  }
+}

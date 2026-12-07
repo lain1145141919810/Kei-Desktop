@@ -1,0 +1,46 @@
+{
+  "vrm": {
+    "file": "7ded7ac30ffd571ae8176ef244dcb67907aecad450afce3bccf68491f3be08cb.bin",
+    "bytes": 44916996
+  },
+  "core": {
+    "file": "8741f739779b5d5210872bd3d7d99f0f1e56e6c87409e7d26d6bb4b80aa1ef47.js",
+    "bytes": 228042
+  },
+  "moc": {
+    "file": "92cab771bed3bdc3955ad52e011ab09997b045393410b3c272fe03f3212ea190.bin",
+    "bytes": 34048
+  },
+  "physics": {
+    "file": "52b2cbc872d5b894802ead301a8d881f827b1398ae66945ef1fa235a765e467b.bin",
+    "bytes": 1798
+  },
+  "texture0": {
+    "file": "05a681f645e5e044142b5a94565d191592e9da880d262a2e4f0c6be06fdb86b3.bin",
+    "bytes": 2620884
+  },
+  "office": {
+    "file": "090b22eb98ad7fa71e41c258d35ddd0e11aadf6433f6fc701d9c59f2f2826da5.bin",
+    "bytes": 5488922
+  },
+  "monitorVideo0": {
+    "file": "46b063e9eb3c046d2655ecc6a94215ebbbd60c791ad2a456bc0466c7e72fbbf2.bin",
+    "bytes": 212357
+  },
+  "monitorVideo1": {
+    "file": "f34107e1a07004b1a1165f7702773912aef63e472872171e7d42e89b03b9f0fc.bin",
+    "bytes": 2590826
+  },
+  "readingHairR16": {
+    "file": "567761028569ac65d2912d9f066704d46d8e591931f785fb12ba096ed1385c31.bin",
+    "bytes": 716714
+  },
+  "officeLight": {
+    "file": "3b6dbe41a836ed63f7ae492d29a25d9c5e3743b2a1c7639307527650cc2afa5c.bin",
+    "bytes": 7469268
+  },
+  "officeDetail": {
+    "file": "0f28bef17d1be946baec6751ea7d6dbd88f1ef9622fcb308130e693659a58c09.bin",
+    "bytes": 602416
+  }
+}

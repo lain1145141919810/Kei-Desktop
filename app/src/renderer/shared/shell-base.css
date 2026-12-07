@@ -1,0 +1,121 @@
+/* Shared controls, taken from reference/KeiDesktop v0.3.2 renderer/shell.css.
+   Colours and fonts come from theme.css. */
+
+.ui-panel {
+    border: 1px solid var(--ui-line);
+    background: var(--ui-panel);
+    backdrop-filter: blur(16px) saturate(1.15);
+    box-shadow: var(--ui-shadow);
+}
+
+.sheet-tool {
+    flex: none;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--ui-line);
+    border-radius: 16px;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+.sheet-tool:hover { background: var(--ui-sunken); }
+.sheet-danger { color: var(--ui-bad); }
+.sheet-danger[data-confirm] { background: var(--ui-bad); border-color: var(--ui-bad); color: #fff; }
+
+.pill {
+    flex: 1;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: 17px;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+.pill:hover { background: var(--ui-sunken); }
+.pill.primary { border-color: var(--ui-accent); background: var(--ui-accent); color: var(--ui-on-accent); }
+.pill.wide { flex: none; width: 100%; }
+
+.segmented { display: flex; padding: 3px; border-radius: 12px; background: var(--ui-sunken); }
+.segmented button {
+    flex: 1;
+    height: 30px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ui-sub);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { background: var(--ui-panel-solid); color: var(--ui-text); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+
+.plugin-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color-scheme: light;
+}
+
+:is(button, select, textarea, input, a):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+
+/* Bilingual language switcher & Simplified Chinese font tuning */
+html[lang="zh-CN"] body {
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Yu Gothic UI", sans-serif;
+}
+.kei-admin-lang { margin-bottom: 8px; }
+.kei-lang-pill {
+    display: flex;
+    width: 100%;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+    background: var(--ui-sunken, rgba(20, 24, 36, .06));
+}
+.kei-lang-pill button {
+    flex: 1;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-sub, #6b7180);
+    font: 700 12px/1 inherit;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+}
+.kei-lang-pill button.is-on {
+    background: var(--ui-panel-solid, #fff);
+    color: var(--ui-text, #1d2230);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
+.kei-lang-row {
+    display: inline-flex;
+    gap: 8px;
+}
+.kei-lang-row button {
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-line, rgba(20, 24, 36, .14));
+    background: transparent;
+    color: var(--ui-text, #1d2230);
+    font-weight: 700;
+    cursor: pointer;
+}
+.kei-lang-row button.is-on {
+    background: var(--ui-accent, #2e67ff);
+    border-color: var(--ui-accent, #2e67ff);
+    color: var(--ui-on-accent, #fff);
+}

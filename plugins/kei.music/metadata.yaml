@@ -1,0 +1,27 @@
+schemaVersion: 1
+apiVersion: 1
+id: kei.music
+name: "ミュージック"
+version: "1.3.0"
+requiresFeatures: [plugin-pages-v1, background-pages-v1, character-stage-v1, companion-v1, config-schema-v1]
+permissions: [music.read, music.control, character.stage, companion.situation, companion.remark]
+actions:
+  - {id: status, scope: music.read}
+  - {id: library, scope: music.read}
+  - {id: chunk, scope: music.read}
+  - {id: control, scope: music.control}
+  - {id: settings, scope: music.control}
+  - {id: folder.pick, scope: music.control}
+  - {id: report, scope: music.control}
+entries:
+  - id: player
+    title: "ミュージック"
+    slot: extensions
+    icon: "♪"
+    page: page.html
+    actions: [status, library, control, settings, folder.pick]
+  - id: engine
+    title: "ミュージック（再生）"
+    slot: background
+    page: engine.html
+    actions: [status, chunk, control, report]

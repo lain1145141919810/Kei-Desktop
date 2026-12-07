@@ -1,0 +1,255 @@
+{
+  "kind": "kei-content",
+  "format": 2,
+  "id": "kei.official-office",
+  "version": "1.0.0",
+  "title": "公式オフィス",
+  "author": "Kei Desktop",
+  "license": "Kei Desktop 同梱（再配布しない）",
+  "redistribute": false,
+  "description": "公式シネマティックのオフィスと同じ部屋。汎用レンダラー・外部レンダラーでも使え、公式シネマティックでは焼き込み照明のまま表示されます。演出はそれぞれ公式シネマティックの演出に対応しています。",
+  "motions": [
+    {
+      "id": "kei.official-office/sit-read",
+      "title": "座って読む",
+      "file": "motions/sit-read.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/sit-talk",
+      "title": "座ったまま話す",
+      "file": "motions/sit-talk.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/walk",
+      "title": "歩く",
+      "file": "motions/walk.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/stand-up",
+      "title": "立ち上がる",
+      "file": "motions/stand-up.vrma",
+      "loop": false
+    },
+    {
+      "id": "kei.official-office/sit-down",
+      "title": "座る",
+      "file": "motions/sit-down.vrma",
+      "loop": false
+    },
+    {
+      "id": "kei.official-office/stand-idle",
+      "title": "立って待つ",
+      "file": "motions/stand-idle.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/gaze-out",
+      "title": "窓の外を眺める",
+      "file": "motions/gaze-out.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/stretch",
+      "title": "伸び",
+      "file": "motions/stretch.vrma",
+      "loop": false
+    },
+    {
+      "id": "kei.official-office/type",
+      "title": "タイピング",
+      "file": "motions/type.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/ask",
+      "title": "首をかしげる",
+      "file": "motions/ask.vrma",
+      "loop": true
+    },
+    {
+      "id": "kei.official-office/wave-start",
+      "title": "手を上げる",
+      "file": "motions/wave-start.vrma",
+      "loop": false
+    },
+    {
+      "id": "kei.official-office/wave",
+      "title": "手を振る",
+      "file": "motions/wave.vrma",
+      "loop": true
+    }
+  ],
+  "props": [
+    {
+      "id": "kei.official-office/book",
+      "title": "本",
+      "file": "book.glb"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "kei.official-office/office",
+      "title": "公式オフィス",
+      "file": "office.glb",
+      "home": "anchor.stand.home",
+      "camera": "camera.main",
+      "look": "universal.standard",
+      "cinematic": "office"
+    }
+  ],
+  "performances": [
+    {
+      "id": "kei.official-office/home",
+      "title": "その場で待つ",
+      "anchor": {
+        "type": "stand",
+        "name": "anchor.stand.home"
+      },
+      "camera": "camera.main",
+      "motion": "kei.official-office/stand-idle",
+      "moves": {
+        "walk": "kei.official-office/walk",
+        "standUp": "kei.official-office/stand-up",
+        "sitDown": "kei.official-office/sit-down"
+      },
+      "talk": {
+        "look": "camera",
+        "overlay": "upper"
+      },
+      "cinematic": "office.home"
+    },
+    {
+      "id": "kei.official-office/desk",
+      "title": "パソコンで作業する",
+      "anchor": {
+        "type": "desk"
+      },
+      "camera": "camera.desk",
+      "motion": "kei.official-office/type",
+      "moves": {
+        "walk": "kei.official-office/walk",
+        "standUp": "kei.official-office/stand-up",
+        "sitDown": "kei.official-office/sit-down"
+      },
+      "talk": {
+        "look": "camera",
+        "overlay": "head"
+      },
+      "cinematic": "office.desk"
+    },
+    {
+      "id": "kei.official-office/desk-asking",
+      "title": "机で振り向いて確認を待つ",
+      "anchor": {
+        "type": "desk"
+      },
+      "camera": "camera.desk",
+      "motion": "kei.official-office/ask",
+      "moves": {
+        "walk": "kei.official-office/walk",
+        "standUp": "kei.official-office/stand-up",
+        "sitDown": "kei.official-office/sit-down"
+      },
+      "talk": {
+        "look": "camera",
+        "overlay": "upper"
+      },
+      "cinematic": "office.desk-asking"
+    },
+    {
+      "id": "kei.official-office/sofa-read",
+      "title": "ソファで本を読む",
+      "anchor": {
+        "type": "seat",
+        "name": "anchor.seat.sofa"
+      },
+      "camera": "auto",
+      "motion": "kei.official-office/sit-read",
+      "moves": {
+        "walk": "kei.official-office/walk",
+        "standUp": "kei.official-office/stand-up",
+        "sitDown": "kei.official-office/sit-down"
+      },
+      "hold": [
+        {
+          "prop": "kei.official-office/book",
+          "hand": "left",
+          "offset": [
+            0.06,
+            0.02,
+            0.06
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "talk": {
+        "motion": "kei.official-office/sit-talk",
+        "look": "camera",
+        "overlay": "right-arm"
+      },
+      "cinematic": "office.lounge"
+    },
+    {
+      "id": "kei.official-office/window",
+      "title": "窓の外を眺める",
+      "anchor": {
+        "type": "window"
+      },
+      "camera": "camera.window",
+      "motion": {
+        "start": "kei.official-office/stretch",
+        "loop": "kei.official-office/gaze-out"
+      },
+      "moves": {
+        "walk": "kei.official-office/walk",
+        "standUp": "kei.official-office/stand-up",
+        "sitDown": "kei.official-office/sit-down"
+      },
+      "talk": {
+        "look": "camera",
+        "overlay": "upper"
+      }
+    },
+    {
+      "id": "kei.official-office/cheer",
+      "title": "手を振って喜ぶ",
+      "anchor": {
+        "type": "stand",
+        "name": "anchor.stand.home"
+      },
+      "camera": "camera.main",
+      "motion": {
+        "start": "kei.official-office/wave-start",
+        "loop": "kei.official-office/wave"
+      },
+      "moves": {
+        "walk": "kei.official-office/walk",
+        "standUp": "kei.official-office/stand-up",
+        "sitDown": "kei.official-office/sit-down"
+      },
+      "expression": "happy",
+      "cinematic": "office.cheer"
+    }
+  ],
+  "bindings": {
+    "rules": {
+      "agent.running": "kei.official-office/desk",
+      "agent.waiting": "kei.official-office/desk-asking",
+      "agent.succeeded": "kei.official-office/cheer",
+      "reading.open": "kei.official-office/sofa-read",
+      "focus.break": "kei.official-office/window"
+    },
+    "roles": {
+      "agent-console": "open:sessions",
+      "calendar": "open:focus",
+      "bookshelf": "open:reading"
+    }
+  }
+}

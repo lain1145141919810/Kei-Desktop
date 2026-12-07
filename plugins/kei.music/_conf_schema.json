@@ -1,0 +1,4 @@
+{
+  "folder": {"type": "string", "default": "", "description": "音楽フォルダ（最初の値）", "hint": "絶対パス。ミュージックの画面で選んだフォルダがあるときは、そちらを使います。"},
+  "idle_seconds": {"type": "int", "default": 20, "minimum": 5, "maximum": 600, "description": "何もしないとソファへ行くまでの秒数"}
+}

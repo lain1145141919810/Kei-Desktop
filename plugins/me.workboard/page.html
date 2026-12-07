@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業スプリント＆デスクボード</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: var(--ui-bg, #191c22);
+  --inset: var(--ui-sunken, #222632);
+  --line: var(--ui-line, #3b434b);
+  --text: var(--ui-text, #eee9e2);
+  --sub: var(--ui-sub, #aaaeb6);
+  --accent: var(--ui-accent, #efb47c);
+  --on: var(--ui-on-accent, #17130e);
+  --tint: var(--ui-accent-soft, #342a27);
+  background: var(--paper);
+  color: var(--text);
+  font: 14px/1.55 system-ui, "Yu Gothic UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100%, 760px); margin: 0 auto; padding: clamp(14px, 4vw, 38px); }
+header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 18px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(19px, 4.5vw, 29px); letter-spacing: .025em; }
+h2 { font-size: 15px; letter-spacing: .055em; }
+small, .muted { color: var(--sub); }
+button, input, select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 8px;
+  min-height: 36px;
+}
+button { padding: 6px 12px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:not(:disabled):hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input, select { padding: 6px 10px; }
+[hidden] { display: none !important; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: clamp(14px, 3vw, 23px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--tint), var(--inset) 63%);
+}
+.clock { display: flex; align-items: center; gap: clamp(9px, 3vw, 20px); min-width: 0; }
+.ring {
+  --progress: 0turn;
+  background: conic-gradient(var(--accent) var(--progress), var(--line) 0);
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 16vw, 100px);
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.ring::after {
+  content: "";
+  width: calc(100% - 8px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--inset);
+}
+.phase { color: var(--sub); font-weight: 650; }
+output { display: block; font-size: clamp(34px, 8vw, 57px); font-weight: 640; line-height: 1.07; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.today { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(12px, 3vw, 23px); }
+.today dl { margin: 7px 0 0; display: flex; flex-wrap: wrap; gap: 7px 18px; }
+.today dt { color: var(--sub); font-size: 12px; }
+.today dd { margin: 2px 0 0; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; }
+.controls .start, .add { background: var(--accent); border-color: var(--accent); color: var(--on); font-weight: 650; }
+.tasks { margin-top: 23px; border-top: 1px solid var(--line); padding-top: 17px; }
+.tasks header { margin-bottom: 11px; }
+form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+form input { min-width: 0; }
+.list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 5px; }
+.task {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 9px;
+  align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--inset);
+}
+.task input { accent-color: var(--accent); min-height: auto; width: 16px; height: 16px; margin: 0; }
+.task label { overflow-wrap: anywhere; cursor: pointer; }
+.task[data-done="true"] label { text-decoration: line-through; color: var(--sub); }
+.tag { border-radius: 20px; border: 1px solid var(--line); color: var(--sub); padding: 1px 8px; white-space: nowrap; font-size: 12px; }
+.tag[data-tag="集中"] { background: var(--tint); color: var(--text); }
+.remove { min-height: 28px; border-color: transparent; background: transparent; color: var(--sub); font-size: 12px; padding: 2px 5px; }
+.empty { padding: 13px 1px; color: var(--sub); }
+.status { margin-top: 9px; min-height: 1.55em; color: var(--sub); }
+@media (max-width: 390px) {
+  .hero { grid-template-columns: 1fr; gap: 12px; }
+  .today { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--line); padding-top: 9px; display: flex; gap: 12px; }
+  .today dl { margin: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>作業スプリント＆デスクボード</h1>
+    <small id="date"></small>
+  </header>
+  <section class="hero" aria-label="スプリントと本日の実績">
+    <div class="clock">
+      <div id="ring" class="ring" aria-hidden="true"></div>
+      <div>
+        <p class="phase" id="phase" aria-live="polite">読み込み中</p>
+        <output id="clock" aria-live="off" aria-label="残り時間">00:00</output>
+      </div>
+    </div>
+    <div class="today">
+      <h2>本日の実績</h2>
+      <dl><div><dt>集中時間</dt><dd id="focus">0分</dd></div><div><dt>完了</dt><dd id="completed">0回</dd></div></dl>
+    </div>
+  </section>
+  <div class="controls" aria-label="タイマー操作">
+    <button class="start" type="button" data-start="25">25分で開始</button>
+    <button type="button" data-start="45">45分</button>
+    <button type="button" data-start="1">テスト1分</button>
+    <button type="button" id="pause" hidden>一時停止</button>
+    <button type="button" id="break">休憩5分</button>
+    <button type="button" id="complete" hidden>完了</button>
+  </div>
+  <section class="tasks" aria-labelledby="tasks-title">
+    <header><h2 id="tasks-title">タスク</h2><small id="count"></small></header>
+    <form id="task-form">
+      <input id="task-input" type="text" required maxlength="100" placeholder="タスクを入力" aria-label="タスク名">
+      <select id="tag-choice" aria-label="タグ">
+        <option>集中</option><option>調査</option><option>確認</option>
+      </select>
+      <button class="add" type="submit">追加</button>
+    </form>
+    <ul id="list" class="list"></ul>
+    <p class="empty" id="empty" hidden>タスクはまだありません。</p>
+    <p class="status" id="status" role="status"></p>
+  </section>
+</main>
+<script>
+
+const waiting = new Map();
+let sequence = 0;
+function ask(type, fields = {}) {
+  const id = "wb-" + (++sequence);
+  return new Promise((resolve, reject) => {
+    const deadline = setTimeout(() => {
+      waiting.delete(id);
+      reject(new Error("Kei から応答がありません。"));
+    }, 6000);
+    waiting.set(id, {resolve, reject, deadline});
+    parent.postMessage({type, id, ...fields}, "*");
+  });
+}
+const call = (action, args = {}) => ask("kei:call", {action, arguments: args});
+addEventListener("message", ({source, data}) => {
+  if (source !== parent || !data) return;
+  if (data.type === "kei:result" && waiting.has(data.id)) {
+    const pending = waiting.get(data.id);
+    waiting.delete(data.id);
+    clearTimeout(pending.deadline);
+    if (data.ok) pending.resolve(data.result);
+    else pending.reject(new Error(data.error?.message || "操作に失敗しました。"));
+  } else if (data.type === "kei:event" && data.topic === "workboard.changed") {
+    changed();
+  }
+});
+const byId = id => document.getElementById(id);
+const starts = Array.from(document.querySelectorAll("[data-start]"));
+const input = byId("task-input");
+let snapshot = null;
+let received = 0;
+let busy = false;
+let updating = false;
+let dirty = false;
+let taskSignature = null;
+
+function taskNode(task) {
+  const row = document.createElement("li");
+  row.className = "task";
+  row.dataset.done = String(task.done);
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.id = "task-" + task.id;
+  check.checked = task.done;
+  check.addEventListener("change", async () => {
+    try {
+      if (!(await operate("task.toggle", {id: task.id, done: check.checked}))) check.checked = task.done;
+    } catch { check.checked = task.done; }
+  });
+  const label = document.createElement("label");
+  label.htmlFor = check.id;
+  label.textContent = task.title;
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.dataset.tag = task.tag;
+  tag.textContent = task.tag;
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove";
+  remove.textContent = "削除";
+  remove.setAttribute("aria-label", task.title + "を削除");
+  remove.addEventListener("click", () => operate("task.delete", {id: task.id}, "タスクを削除しました。").catch(() => {}));
+  row.append(check, label, tag, remove);
+  return row;
+}
+function focusLabel(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const min = Math.floor(seconds / 60) % 60;
+  return h ? h + "時間 " + min + "分" : min + "分 " + seconds % 60 + "秒";
+}
+function tick() {
+  if (!snapshot) return;
+  const s = snapshot.sprint;
+  const elapsed = !s.paused && s.phase !== "idle" ? (performance.now() - received) / 1000 : 0;
+  const seconds = Math.max(0, Math.ceil(s.remainingSeconds - elapsed));
+  const shown = s.phase === "idle" ? 0 : seconds;
+  byId("clock").textContent = [Math.floor(shown / 60), shown % 60].map(n => String(n).padStart(2, "0")).join(":");
+  const progress = s.durationSeconds ? (s.durationSeconds - shown) / s.durationSeconds : 0;
+  byId("ring").style.setProperty("--progress", progress + "turn");
+  const focus = snapshot.today.focusSeconds + (s.phase === "working" ? Math.floor(Math.min(s.remainingSeconds, elapsed)) : 0);
+  byId("focus").textContent = focusLabel(focus);
+}
+function apply(next) {
+  if (!next || (snapshot && next.revision < snapshot.revision)) return;
+  snapshot = next;
+  received = performance.now();
+  const {sprint, today, tasks} = next;
+  const active = sprint.phase !== "idle";
+  const mode = sprint.phase === "working" ? "集中中" : sprint.phase === "break" ? "休憩中" : "待機中";
+  byId("phase").textContent = sprint.paused ? mode + "・一時停止" : mode;
+  byId("date").textContent = today.date.replace(/-/g, "/");
+  byId("completed").textContent = today.completed + "回";
+  for (const button of starts) button.hidden = active;
+  byId("pause").hidden = !active;
+  byId("pause").textContent = sprint.paused ? "再開" : "一時停止";
+  byId("break").hidden = sprint.phase === "break";
+  byId("complete").hidden = !active;
+  byId("complete").textContent = sprint.phase === "break" ? "休憩を終了" : "スプリントを完了";
+  const signature = JSON.stringify(tasks);
+  if (signature !== taskSignature) {
+    const list = byId("list");
+    const focusId = list.contains(document.activeElement) ? document.activeElement.id : "";
+    list.replaceChildren(...tasks.map(taskNode));
+    if (focusId) byId(focusId)?.focus({preventScroll: true});
+    taskSignature = signature;
+  }
+  byId("empty").hidden = tasks.length > 0;
+  byId("count").textContent = "完了 " + tasks.filter(t => t.done).length + " / " + tasks.length;
+  tick();
+}
+async function refresh() {
+  if (updating || busy) { dirty = true; return; }
+  updating = true;
+  dirty = false;
+  try { apply(await call("status")); }
+  catch (error) { byId("status").textContent = error.message; }
+  finally { updating = false; if (dirty && !busy) refresh(); }
+}
+function changed() { refresh(); }
+async function operate(action, args = {}, confirmation = "") {
+  if (busy) return false;
+  busy = true;
+  const formButton = byId("task-form").querySelector("button");
+  for (const button of [...byId("complete").parentElement.querySelectorAll("button"), formButton]) button.disabled = true;
+  try {
+    apply(await call(action, args));
+    byId("status").textContent = confirmation;
+    return true;
+  } catch (error) {
+    byId("status").textContent = error.message;
+    throw error;
+  } finally {
+    busy = false;
+    for (const button of [...byId("complete").parentElement.querySelectorAll("button"), formButton]) button.disabled = false;
+    if (dirty && !updating) refresh();
+  }
+}
+for (const button of starts) button.addEventListener("click", () => operate("sprint.start", {minutes: Number(button.dataset.start)}).catch(() => {}));
+byId("pause").addEventListener("click", () => operate(snapshot?.sprint.paused ? "sprint.resume" : "sprint.pause").catch(() => {}));
+byId("break").addEventListener("click", () => operate("sprint.break").catch(() => {}));
+byId("complete").addEventListener("click", () => operate("sprint.complete").catch(() => {}));
+byId("task-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const title = input.value.trim();
+  if (!title) return;
+  try {
+    if (await operate("task.add", {title, tag: byId("tag-choice").value}, "タスクを追加しました。")) {
+      if (input.value.trim() === title) input.value = "";
+      input.focus();
+    }
+  } catch { input.focus(); }
+});
+setInterval(tick, 250);
+setInterval(refresh, 4000);
+refresh();
+</script>
+</body>
+</html>

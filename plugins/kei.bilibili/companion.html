@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Bilibili（連携）</title>
+<body>
+<script>
+"use strict";
+let serial = 0;
+const waiting = new Map();
+function ask(message) {
+    return new Promise((done, fail) => {
+        const id = "bc" + ++serial;
+        waiting.set(id, [done, fail]);
+        parent.postMessage({ id, ...message }, "*");
+        setTimeout(() => { if (waiting.delete(id)) fail(new Error("timeout")); }, 35000);
+    });
+}
+const call = (action, args = {}) => ask({ type: "kei:call", action, arguments: args });
+const tell = (type, data) => ask({ type, data });
+
+let state = null;
+let shell = { speaking: false, recording: false, ready: true };
+let told = null;
+let toldAt = 0;
+let said = null;
+let handledRemarkSeq = 0;
+let pendingRemark = null;
+let remarkTimer = 0;
+
+addEventListener("message", ({ source, data }) => {
+    if (source !== parent || !data) return;
+    if (data.type === "kei:result" && waiting.has(data.id)) {
+        const [done, fail] = waiting.get(data.id);
+        waiting.delete(data.id);
+        data.ok ? done(data.result) : fail(Object.assign(new Error(data.error?.code || "error"), { code: data.error?.code }));
+    } else if (data.type === "kei:event" && data.topic === "bilibili.changed") {
+        void sync();
+    } else if (data.type === "kei:shell") {
+        shell = data;
+        if (pendingRemark && shell.ready && !shell.speaking && !shell.recording) {
+            scheduleRemark(600);
+        }
+    }
+});
+
+const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+
+function formatCount(n) {
+    const num = Number(n) || 0;
+    if (num >= 10000) return `${(num / 10000).toFixed(1)}万`;
+    return String(num);
+}
+
+function buildSituation() {
+    const v = state?.active;
+    if (!v || !state?.prefs?.tell_kei) return null;
+    const parts = [];
+    const stat = v.stat || {};
+    parts.push(`先生とBilibili動画「${clean(v.title, 75)}」（${clean(v.bvid, 16)}・UP主：${clean(v.author, 32)}・再生${formatCount(stat.view)}）を見ている。`);
+    if (v.description && v.description !== "-") {
+        parts.push(`概要：${clean(v.description, 110)}。`);
+    }
+    if (v.subtitle) {
+        parts.push(`字幕の抜粋：${clean(v.subtitle, 190)}。`);
+    }
+    const topComment = Array.isArray(v.comments) && v.comments[0];
+    if (topComment?.content) {
+        parts.push(`人気コメント：${clean(topComment.content, 90)}。`);
+    }
+    if (said && said.bvid === v.bvid && said.text) {
+        parts.push(`さっきケイはこの動画について「${clean(said.text, 80)}」と言った。`);
+    }
+    return clean(parts.join(""), 590);
+}
+
+async function inform(force = false) {
+    const text = buildSituation();
+    if (!force && text === told && performance.now() - toldAt < 60000) return;
+    told = text;
+    toldAt = performance.now();
+    try {
+        await tell("kei:situation", text);
+    } catch {
+        toldAt = 0;
+    }
+}
+
+function buildFacts(v) {
+    const stat = v.stat || {};
+    const facts = {
+        "タイトル": clean(v.title, 140),
+    };
+    if (v.author) facts["UP主"] = clean(v.author, 60);
+    if (stat.view || stat.like) facts["反応"] = `再生${formatCount(stat.view)}、いいね${formatCount(stat.like)}`;
+    if (v.duration) facts["長さ"] = `${Math.floor(v.duration / 60)}分${v.duration % 60}秒`;
+    if (Array.isArray(v.tags) && v.tags.length) facts["タグ"] = clean(v.tags.slice(0, 6).join("・"), 120);
+    if (v.description && v.description !== "-") facts["概要"] = clean(v.description, 220);
+    if (v.subtitle) facts["字幕の一部"] = clean(v.subtitle, 280);
+    if (Array.isArray(v.comments) && v.comments.length) {
+        const sample = v.comments.slice(0, 2).map(c => clean(c.content, 90)).filter(Boolean).join(" / ");
+        if (sample) facts["人気コメント"] = clean(sample, 240);
+    }
+    if (Array.isArray(v.danmakus) && v.danmakus.length) {
+        const dm = v.danmakus.slice(0, 6).map(d => clean(d.text, 24)).filter(Boolean).join("、");
+        if (dm) facts["弾幕の雰囲気"] = clean(dm, 180);
+    }
+    return facts;
+}
+
+function scheduleRemark(delayMs) {
+    clearTimeout(remarkTimer);
+    remarkTimer = setTimeout(() => { void flushRemark(); }, delayMs);
+}
+
+async function flushRemark() {
+    const req = pendingRemark;
+    const v = state?.active;
+    if (!req || !v || v.bvid !== req.bvid) { pendingRemark = null; return; }
+    if (!req.manual && !state?.prefs?.auto_remark) { pendingRemark = null; return; }
+    if (!shell.ready || shell.speaking || shell.recording) {
+        scheduleRemark(3000);
+        return;
+    }
+    pendingRemark = null;
+    handledRemarkSeq = Math.max(handledRemarkSeq, req.seq || 0);
+    const facts = buildFacts(v);
+    try {
+        const r = await tell("kei:remark", {
+            event: req.manual ? "先生にBilibili動画の感想を聞かれた" : "先生と一緒にBilibili動画を開いた",
+            facts,
+        });
+        if (r?.said && r.text) {
+            said = { bvid: v.bvid, text: r.text };
+            void inform(true);
+        } else if (r?.code === "busy") {
+            pendingRemark = req;
+            scheduleRemark(4000);
+        }
+    } catch {
+        // Keep silent if remark permission is not granted or chat is unavailable.
+    }
+}
+
+let syncing = false;
+let syncAgain = false;
+let initialized = false;
+async function sync() {
+    if (syncing) { syncAgain = true; return; }
+    syncing = true;
+    try {
+        do {
+            syncAgain = false;
+            const next = await call("state");
+            if (!next || next.error) break;
+            state = next;
+            await inform(false);
+            const req = state.remarkRequest;
+            if (!initialized) {
+                initialized = true;
+                if (req && ((Date.now() / 1000) - Number(req.at || 0) > 15)) {
+                    handledRemarkSeq = Math.max(handledRemarkSeq, req.seq || 0);
+                }
+            }
+            if (req && req.seq > handledRemarkSeq && state.active && req.bvid === state.active.bvid) {
+                if (req.manual || state.prefs?.auto_remark) {
+                    pendingRemark = req;
+                    scheduleRemark(req.manual ? 200 : 1800);
+                } else {
+                    handledRemarkSeq = req.seq;
+                }
+            }
+        } while (syncAgain);
+    } catch {
+        // Retry on next poll or event.
+    } finally {
+        syncing = false;
+    }
+}
+
+setInterval(() => { void inform(false); }, 45000);
+setInterval(() => { void sync(); }, 8000);
+void sync();
+</script>
+</body>
+</html>
